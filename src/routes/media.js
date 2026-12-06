@@ -8,7 +8,7 @@ const multer = require('multer');
 const { spawn } = require('child_process');
 const db = require('../db');
 const { html, page, pageHead, icon, JENIS_MEDIA } = require('../html');
-const { renderFigure, thumb } = require('../mediaview');
+const { renderFigure, thumb, berkasThumb } = require('../mediaview');
 
 const r = express.Router();
 const toInt = (v) => parseInt(v, 10) || 0;
@@ -199,7 +199,7 @@ r.post('/media/:id/hapus', (req, res) => {
   const m = db.get('SELECT * FROM media WHERE id = ?', toInt(req.params.id));
   if (!m) return res.redirect('/media');
   db.run('DELETE FROM media WHERE id = ?', m.id);
-  for (const f of [m.file, m.file_pdf].filter(Boolean)) fs.rm(path.join(db.MEDIA_DIR, f), { force: true }, () => {});
+  for (const f of [m.file, m.file_pdf, berkasThumb(m)].filter(Boolean)) fs.rm(path.join(db.MEDIA_DIR, f), { force: true }, () => {});
   res.redirect('/media?pesan=' + encodeURIComponent('Media dihapus.'));
 });
 

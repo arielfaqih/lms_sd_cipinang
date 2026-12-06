@@ -41,7 +41,7 @@ async function masuk(page) {
 }
 const idSubbab = (judul) => db.prepare('SELECT id FROM subbab WHERE judul = ?').get(judul).id;
 
-test('semua media interaktif berjalan tanpa galat saat diklik', { skip: lewati, timeout: 240000 }, async () => {
+test('semua media interaktif berjalan tanpa galat saat diklik', { skip: lewati, timeout: 420000 }, async () => {
   const dir = path.join(AKAR, 'seed', 'media');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.html'));
   assert.ok(files.length >= 24, 'jumlah media interaktif');
@@ -49,7 +49,9 @@ test('semua media interaktif berjalan tanpa galat saat diklik', { skip: lewati, 
     const { ctx, page, galat } = await halaman();
     await page.goto('file:///' + path.join(dir, f).replace(/\\/g, '/'));
     await page.waitForTimeout(300);
-    const btn = page.locator('button:visible');
+    // Setiap media memiliki bilah misi (kit panduan) dengan langkah, kesimpulan, dan panduan guru
+    assert.equal(await page.locator('.kit-bar .kit-teks').count(), 1, `${f}: bilah misi tidak ada`);
+    const btn = page.locator('.app button:visible');
     const n = Math.min(await btn.count(), 25);
     for (let i = 0; i < n; i++) { try { await btn.nth(i).click({ timeout: 600 }); await page.waitForTimeout(60); } catch (e) { /* tombol berubah */ } }
     const sl = page.locator('input[type=range]:visible');

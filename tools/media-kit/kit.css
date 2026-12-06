@@ -1,0 +1,60 @@
+/* Kit panduan media interaktif: bilah misi, sorotan langkah, kesimpulan, dan panduan guru.
+   Disisipkan ke setiap berkas seed/media/*.html oleh tools/pasang-kit-media.js. */
+html.kit body{display:flex;flex-direction:column;height:100%;margin:0}
+html.kit .kit-isi{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+html.kit .kit-isi>.app{flex:1;min-height:0;height:auto!important}
+.kit-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:linear-gradient(90deg,var(--kit-a,#0f766e),var(--kit-b,#14b8a6));color:#fff;font-family:"Segoe UI",system-ui,Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);position:relative;z-index:5}
+.kit-misi{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.kit-no{flex:0 0 auto;background:#fff;color:var(--kit-a,#0f766e);font-weight:900;border-radius:99px;padding:3px 10px;font-size:clamp(12px,1.7vw,15px);white-space:nowrap}
+.kit-teks{font-weight:800;font-size:clamp(13px,2vw,18px);line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.kit-titik{display:flex;gap:4px;flex:0 0 auto}
+.kit-titik i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);transition:background .3s,transform .3s}
+.kit-titik i.ok{background:#fde047}
+.kit-titik i.kini{background:#fff;transform:scale(1.3)}
+.kit-tb{font:inherit;font-weight:800;font-size:clamp(12px,1.7vw,15px);border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:6px 10px;cursor:pointer;white-space:nowrap;box-shadow:none!important}
+.kit-tb:hover{background:rgba(255,255,255,.3)}
+.kit-tb.denyut{background:#fde047;color:#422006;border-color:#fde047;animation:kitDenyut 1s ease-in-out infinite}
+@keyframes kitDenyut{50%{transform:scale(1.08)}}
+.kit-sorot{outline:4px solid #f59e0b!important;outline-offset:3px;animation:kitSorot 1.2s ease-in-out infinite!important}
+@keyframes kitSorot{50%{outline-color:rgba(245,158,11,.25)}}
+.kit-tunjuk{position:fixed;z-index:20;font-size:30px;pointer-events:none;animation:kitTunjuk .9s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+@keyframes kitTunjuk{50%{transform:translateY(-8px)}}
+.kit-toast{position:fixed;left:50%;top:56px;transform:translateX(-50%) translateY(-20px);opacity:0;background:#16a34a;color:#fff;font:800 clamp(13px,2vw,17px) "Segoe UI",system-ui,sans-serif;padding:8px 16px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:all .35s;z-index:30;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.kit-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.kit-lapis{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:40;display:flex;align-items:center;justify-content:center;padding:12px;font-family:"Segoe UI",system-ui,Arial,sans-serif}
+.kit-lapis[hidden]{display:none}
+.kit-kartu{background:#fff;color:#1c1917;border-radius:22px;max-width:760px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:kitMuncul .25s ease}
+@keyframes kitMuncul{from{transform:scale(.92);opacity:0}}
+.kit-kepala{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(90deg,var(--kit-a,#0f766e),var(--kit-b,#14b8a6));color:#fff;position:sticky;top:0}
+.kit-kepala h2{margin:0;flex:1;font-size:clamp(16px,2.6vw,22px)}
+.kit-tutup{font:inherit;font-weight:900;font-size:18px;border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer}
+.kit-badan{padding:12px 18px 16px;font-size:clamp(14px,2vw,18px);line-height:1.5}
+.kit-badan h3{margin:14px 0 6px;font-size:clamp(14px,2vw,17px);color:var(--kit-a,#0f766e);display:flex;align-items:center;gap:6px}
+.kit-badan h3:first-child{margin-top:0}
+.kit-badan ol,.kit-badan ul{margin:0;padding-left:1.4em}
+.kit-badan li{margin:3px 0}
+.kit-badan li.ok::marker{color:#16a34a}
+.kit-badan li.ok{color:#15803d}
+.kit-tujuan{background:#f0fdfa;border-left:6px solid var(--kit-a,#0f766e);border-radius:12px;padding:8px 12px}
+.kit-inti{background:linear-gradient(135deg,#fef9c3,#fef3c7);border:3px solid #facc15;border-radius:18px;padding:12px 16px;font-size:clamp(16px,2.5vw,22px);font-weight:700;line-height:1.45}
+.kit-inti b{color:#b45309}
+.kit-tanya{background:#eff6ff;border-radius:14px;padding:8px 12px;margin-top:10px}
+.kit-catat{font-size:clamp(12px,1.6vw,14px);color:#64748b;margin-top:10px}
+.kit-pita{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.kit-pita button{font:inherit;font-weight:800;border:2px solid var(--kit-a,#0f766e);color:var(--kit-a,#0f766e);background:#fff;border-radius:12px;padding:7px 12px;cursor:pointer}
+.kit-pita button.utama{background:var(--kit-a,#0f766e);color:#fff}
+.kit-hore{position:fixed;inset:0;pointer-events:none;z-index:35;overflow:hidden}
+.kit-hore span{position:absolute;top:-30px;font-size:24px;animation:kitHore 1.8s ease-in forwards}
+@keyframes kitHore{to{transform:translateY(110vh) rotate(540deg)}}
+@media (max-width:560px){.kit-titik{display:none}.kit-tb .kit-lbl{display:none}}
+
+/* Poles tampilan untuk media yang memakai kerangka .stage/.info/.bar (media versi 8) */
+html.kit-poles body{background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.9),transparent 45%),var(--kit-latar,#f0fdfa)!important}
+html.kit-poles .stage{box-shadow:0 8px 24px rgba(15,23,42,.12),inset 0 0 0 1px rgba(255,255,255,.6)}
+html.kit-poles .kartu,html.kit-poles .status,html.kit-poles .termo,html.kit-poles .kartu-baris,html.kit-poles .wadah{box-shadow:0 6px 18px rgba(15,23,42,.08)}
+html.kit-poles .bar button,html.kit-poles .kotak-baris button,html.kit-poles .bulan button,html.kit-poles .piring button{transition:transform .12s,box-shadow .12s,background .2s}
+html.kit-poles .bar button:hover,html.kit-poles .kotak-baris button:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.12)}
+html.kit-poles .info{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid rgba(15,23,42,.08);box-shadow:0 4px 14px rgba(15,23,42,.08);font-weight:600}
+html.kit-poles .info::before{content:"🧑‍🔬";font-size:1.6em;flex:0 0 auto;line-height:1}
+html.kit-poles .info.kit-baru{animation:kitInfo .5s ease}
+@keyframes kitInfo{0%{box-shadow:0 0 0 5px #facc15;transform:scale(1.02)}100%{transform:none}}

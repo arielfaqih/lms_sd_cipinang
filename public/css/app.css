@@ -318,6 +318,7 @@ body.is-login .wrap{max-width:1000px}
 .mc-thumb{position:relative;height:140px;background:#eef2f4;display:grid;place-items:center;overflow:hidden}
 .mc-thumb img{width:100%;height:100%;object-fit:contain;padding:.4rem}
 .mc-thumb video{width:100%;height:100%;object-fit:cover}
+.mc-thumb img.thumb-shot,.komp-thumb img.thumb-shot{object-fit:cover;object-position:top;padding:0}
 .mc-type{position:absolute;left:.55rem;top:.55rem;background:rgba(19,34,41,.78);color:#fff;font-size:.72rem;font-weight:700;padding:.15rem .5rem;border-radius:99px}
 .mc-info{padding:.7rem .9rem .8rem;display:flex;flex-direction:column;gap:.15rem}
 .mc-info b{line-height:1.3}

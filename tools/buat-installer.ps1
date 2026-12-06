@@ -11,6 +11,8 @@ $dist = Join-Path $root 'dist'
 $paket = Join-Path $dist 'paket'
 Set-Location $root
 
+# Pastikan setiap media interaktif memuat kit panduan terbaru (bilah misi, kesimpulan, panduan guru)
+& node (Join-Path $PSScriptRoot 'pasang-kit-media.js'); if ($LASTEXITCODE) { throw 'Gagal memasang kit panduan media.' }
 Write-Host '1/5 Menyiapkan folder paket...'
 if (Test-Path $paket) { Remove-Item -Recurse -Force $paket }
 New-Item -ItemType Directory -Force $paket | Out-Null

@@ -1,67 +1,340 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pensil yang patah</title>
+<title>Pensil yang tampak patah</title>
 <style>
   *{box-sizing:border-box}[hidden]{display:none!important}
   html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#eff6ff;color:#1c1917}
   .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
-  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#1d4ed8}
-  .stage{flex:1;min-height:0;border:3px solid #bfdbfe;border-radius:20px;overflow:hidden;background:#fff;touch-action:none}
-  canvas{width:100%;height:100%;display:block;cursor:grab}
-  .row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(12px,1.8vw,16px)}
+  .stage{flex:1;min-height:0;border:3px solid #bfdbfe;border-radius:20px;overflow:hidden;background:linear-gradient(#f8fbff,#e0f2fe)}
+  svg{width:100%;height:100%;display:block}
+  .row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(12px,1.8vw,16px);background:#fff;border-radius:14px;padding:4px 12px}
   input[type=range]{flex:1;accent-color:#2563eb;height:28px}
-  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
-  button{font:inherit;font-weight:800;border:2px solid #93c5fd;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #93c5fd;border-radius:14px;padding:9px 14px;cursor:pointer;background:#fff;font-size:clamp(13px,1.9vw,17px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
   button:active{transform:translateY(2px)}button.on{background:#2563eb;color:#fff;border-color:#2563eb}
-  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .info{min-height:2.8em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 12px}
+  .lbl{font:700 11px "Segoe UI",sans-serif}
 </style></head>
 <body><div class="app">
-  <h1>Seret pensil ke dalam gelas, lalu amati dari samping</h1>
-  <div class="stage"><canvas id="cv"></canvas></div>
-  <div class="row">Kemiringan pensil <input type="range" id="miring" min="0" max="45" value="30"></div>
-  <div class="bar"><button id="air" class="on">💧 Gelas berisi air</button><button id="angkat">✋ Angkat pensil keluar</button></div>
-  <div class="info" id="info">Pensil masih di luar gelas. Seret pensil kuning ke dalam gelas!</div>
+  <div class="stage"><svg viewBox="0 0 400 250" id="svg">
+    <defs>
+      <linearGradient id="kaca" x1="0" x2="1"><stop offset="0" stop-color="#e0f2fe" stop-opacity=".55"/><stop offset=".15" stop-color="#fff" stop-opacity=".25"/><stop offset=".85" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#bae6fd" stop-opacity=".6"/></linearGradient>
+      <linearGradient id="air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".55"/><stop offset="1" stop-color="#0ea5e9" stop-opacity=".55"/></linearGradient>
+      <linearGradient id="meja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6a46c"/><stop offset="1" stop-color="#a16207"/></linearGradient>
+      <marker id="panah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f59e0b"/></marker>
+      <clipPath id="atas"><rect id="clipAtas" x="0" y="0" width="400" height="250"/></clipPath>
+      <clipPath id="bawah"><rect id="clipBawah" x="0" y="250" width="400" height="0"/></clipPath>
+      <g id="pensil">
+        <rect x="-6" y="0" width="12" height="150" fill="#facc15"/>
+        <rect x="-6" y="0" width="4" height="150" fill="#fde047"/>
+        <rect x="2" y="0" width="4" height="150" fill="#eab308"/>
+        <rect x="-6" y="-12" width="12" height="12" fill="#cbd5e1"/><rect x="-6" y="-9" width="12" height="2" fill="#94a3b8"/><rect x="-6" y="-5" width="12" height="2" fill="#94a3b8"/>
+        <rect x="-6" y="-26" width="12" height="14" rx="4" fill="#f472b6"/>
+        <path d="M-6 150 L6 150 L0 172 Z" fill="#fcd9a8"/><path d="M-2.2 164 L2.2 164 L0 172 Z" fill="#334155"/>
+      </g>
+    </defs>
+    <rect x="0" y="218" width="400" height="32" fill="url(#meja)"/>
+    <rect x="0" y="216" width="400" height="4" fill="#78350f" opacity=".35"/>
+    <text x="10" y="236" class="lbl" fill="#fff">👁️ dilihat dari samping</text>
+    <!-- gelas bagian belakang -->
+    <path d="M150 50 L250 50 L244 216 L156 216 Z" fill="#f0f9ff" opacity=".5"/>
+    <!-- air -->
+    <path id="airBadan" d="M156 216 L244 216 L244 216 L156 216 Z" fill="url(#air)"/>
+    <ellipse id="airPermukaan" cx="200" cy="216" rx="46" ry="0" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" opacity="0"/>
+    <!-- pensil: bagian di atas air dan bagian di dalam air digambar terpisah -->
+    <g clip-path="url(#atas)"><use href="#pensil" id="pAtas"/></g>
+    <g clip-path="url(#bawah)"><use href="#pensil" id="pBawah"/></g>
+    <!-- gelas bagian depan -->
+    <path d="M150 50 L250 50 L244 216 L156 216 Z" fill="url(#kaca)" stroke="#94a3b8" stroke-width="2.5"/>
+    <path d="M160 60 L157 205" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="200" cy="50" rx="50" ry="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
+    <!-- aliran air saat dituang -->
+    <path id="tuang" d="M232 0 C232 30 222 40 220 216" stroke="#38bdf8" stroke-width="7" fill="none" opacity="0" stroke-linecap="round"/>
+    <!-- jalan cahaya -->
+    <g id="sinar" opacity="0">
+      <line id="pensilAsli" stroke="#334155" stroke-width="9" stroke-linecap="round" stroke-dasharray="4 4" opacity=".45"/>
+      <text id="tAsliScene" class="lbl" fill="#334155" text-anchor="end">posisi sebenarnya</text>
+      <!-- diagram jalan cahaya -->
+      <g transform="translate(262 34)">
+        <rect width="132" height="176" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="2"/>
+        <text x="66" y="16" text-anchor="middle" class="lbl" fill="#b45309">🔍 Jalan cahaya</text>
+        <rect x="6" y="86" width="120" height="84" rx="4" fill="#bae6fd"/>
+        <line x1="6" y1="86" x2="126" y2="86" stroke="#0284c7" stroke-width="2"/>
+        <text x="10" y="166" class="lbl" fill="#0369a1">air</text><text x="10" y="80" class="lbl" fill="#64748b">udara</text>
+        <line x1="78" y1="58" x2="78" y2="118" stroke="#64748b" stroke-dasharray="3 3"/>
+        <polyline points="40,158 59,122 78,86 98,70 116,56" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round" marker-mid="url(#panah)" marker-end="url(#panah)"/>
+        <line x1="78" y1="86" x2="24" y2="128" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle cx="40" cy="158" r="5" fill="#0f172a"/><circle cx="24" cy="128" r="5" fill="#fff" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="108" y="50" font-size="18">👁️</text>
+        <text x="84" y="104" class="lbl" fill="#b45309" font-size="9">berbelok!</text>
+        <text x="8" y="117" class="lbl" fill="#dc2626" font-size="9">tampak</text>
+        <text x="50" y="163" class="lbl" fill="#0f172a" font-size="9">sebenarnya</text>
+      </g>
+    </g>
+  </svg></div>
+  <div class="row">↖ Kemiringan pensil <input type="range" id="miring" min="5" max="40" value="22"></div>
+  <div class="bar">
+    <button id="masuk">✏️ Masukkan pensil</button>
+    <button id="tuangBtn" disabled>💧 Tuang air</button>
+    <button id="cahaya" disabled>🔦 Tampilkan jalan cahaya</button>
+    <button id="angkat" disabled>✋ Angkat pensil</button>
+  </div>
+  <div class="info" id="info">Ini gelas kosong dan sebatang pensil yang lurus. Tekan "Masukkan pensil".</div>
 </div>
 <script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let ada = true, p = { x: 70, y: 40 }, seret = null, diGelas = false, tahu = false;
-function ukur() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
-addEventListener('resize', ukur); ukur();
-const V = { w: 400, h: 260 }; let sk = 1, ox = 0, oy = 0;
-const G = { x: 200, y: 80, w: 110, h: 160, air: 130 }; // permukaan air pada y=130
-function ke(e) { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) * devicePixelRatio - ox) / sk, y: ((e.clientY - r.top) * devicePixelRatio - oy) / sk }; }
-cv.addEventListener('pointerdown', (e) => { const q = ke(e); if (Math.abs(q.x - p.x) < 40 && q.y > p.y - 20 && q.y < p.y + 150) { seret = { dx: q.x - p.x, dy: q.y - p.y }; cv.setPointerCapture(e.pointerId); } });
-cv.addEventListener('pointermove', (e) => { if (!seret) return; const q = ke(e); p.x = q.x - seret.dx; p.y = q.y - seret.dy; });
-cv.addEventListener('pointerup', () => {
-  if (!seret) return; seret = null;
-  diGelas = p.x > G.x + 15 && p.x < G.x + G.w - 15 && p.y > 20 && p.y < G.air;
-  if (diGelas) { p.y = Math.min(p.y, 70); p.x = Math.max(G.x + 30, Math.min(G.x + G.w - 30, p.x)); }
-  document.getElementById('info').textContent = !diGelas ? 'Pensil di luar gelas. Tampak lurus, bukan?' : ada ? 'Wah! Pensil tampak patah tepat di permukaan air! Benarkah pensilnya patah? Coba angkat keluar.' : 'Tanpa air, pensil di gelas tampak lurus.';
-});
-document.getElementById('air').onclick = (e) => { ada = !ada; e.target.classList.toggle('on', ada); e.target.textContent = ada ? '💧 Gelas berisi air' : '🫙 Gelas kosong'; if (diGelas) document.getElementById('info').textContent = ada ? 'Ada air: pensil tampak patah lagi.' : 'Air dibuang: pensil tampak lurus! Jadi yang membuatnya tampak patah adalah...?'; };
-document.getElementById('angkat').onclick = () => { diGelas = false; p = { x: 70, y: 40 }; document.getElementById('info').textContent = 'Pensil diangkat: utuh dan lurus! Pensilnya tidak patah. Cahaya berbelok (dibiaskan) saat keluar dari air ke udara, sehingga mata kita tertipu.'; };
-function pensil(x1, y1, x2, y2, warna) {
-  ctx.strokeStyle = warna; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+const $ = (s) => document.querySelector(s);
+const N = 1.33; // indeks bias air
+const S = { px: 80, py: 44, sudut: 0, air: 216, didalam: false, adaAir: false, sinar: false };
+const AIR_PENUH = 120, ATAS_GELAS = 50;
+function rad(d) { return d * Math.PI / 180; }
+// Posisi pensil di dalam gelas: ujung bawah menyentuh dasar dekat dinding kanan, badan bersandar di bibir gelas
+function posDalam(a) { return [218 - Math.sin(rad(a)) * 172, 208 - Math.cos(rad(a)) * 172]; }
+function gambar() {
+  const a = S.didalam ? +$('#miring').value : 0;
+  S.sudut = a;
+  // Pensil berputar di sekitar titik ujung atas (px,py); arah ke bawah-kanan
+  const tr = `translate(${S.px} ${S.py}) rotate(${-a})`;
+  $('#pAtas').setAttribute('transform', tr);
+  const wy = S.air; // permukaan air
+  $('#clipAtas').setAttribute('height', S.adaAir ? wy : 250);
+  $('#clipBawah').setAttribute('y', wy); $('#clipBawah').setAttribute('height', S.adaAir ? 250 - wy : 0);
+  // Titik pensil memotong permukaan air
+  const t = (wy - S.py) / Math.cos(rad(a));
+  const xs = S.px + Math.sin(rad(a)) * t;
+  // Ujung sebenarnya (garis lurus) dan ujung yang tampak: kedalaman tampak = kedalaman asli / indeks bias
+  const L = 172, ux = S.px + Math.sin(rad(a)) * L, uy = S.py + Math.cos(rad(a)) * L;
+  const basah = S.adaAir && S.didalam;
+  const ax = basah ? ux + 4 : ux, ay = basah ? wy + (uy - wy) / N : uy;
+  const sisa = L - t, panjang = Math.hypot(ax - xs, ay - wy), sudutTampak = Math.atan2(ax - xs, ay - wy) * 180 / Math.PI;
+  $('#pBawah').setAttribute('transform', `translate(${xs} ${wy}) rotate(${-sudutTampak}) scale(1 ${sisa > 0 ? panjang / sisa : 1}) translate(0 ${-t})`);
+  $('#airBadan').setAttribute('d', `M${156 + (216 - wy) * .036} ${wy} L${244 - (216 - wy) * .036} ${wy} L244 216 L156 216 Z`);
+  $('#airPermukaan').setAttribute('cy', wy); $('#airPermukaan').setAttribute('ry', S.adaAir ? 4 : 0); $('#airPermukaan').setAttribute('opacity', S.adaAir ? .9 : 0);
+  // Bayangan posisi pensil sebenarnya (lurus) saat jalan cahaya ditampilkan
+  const set = (id, o) => Object.entries(o).forEach(([n, v]) => $('#' + id).setAttribute(n, v));
+  set('pensilAsli', { x1: xs, y1: wy, x2: ux, y2: uy });
+  set('tAsliScene', { x: ux - 10, y: uy + 2 });
+  $('#sinar').setAttribute('opacity', S.sinar && S.adaAir && S.didalam ? 1 : 0);
 }
-function loop() {
-  const W = cv.width, H = cv.height; sk = Math.min(W / V.w, H / V.h); ox = (W - V.w * sk) / 2; oy = (H - V.h * sk) / 2;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.setTransform(sk, 0, 0, sk, ox, oy);
-  ctx.fillStyle = '#d6d3d1'; ctx.fillRect(-200, G.y + G.h, 800, 40);
-  if (ada) { ctx.fillStyle = 'rgba(56,189,248,.35)'; ctx.fillRect(G.x, G.air, G.w, G.y + G.h - G.air); ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(G.x, G.air); ctx.lineTo(G.x + G.w, G.air); ctx.stroke(); }
-  const a = +document.getElementById('miring').value * Math.PI / 180, L = 170;
-  const x1 = p.x, y1 = p.y, x2 = x1 + Math.sin(a) * L, y2 = y1 + Math.cos(a) * L;
-  if (diGelas && ada && y2 > G.air) {
-    const t = (G.air - y1) / (y2 - y1), xs = x1 + (x2 - x1) * t;
-    pensil(x1, y1, xs, G.air, '#facc15');
-    const geser = 10 + Math.sin(a) * 18; // bagian dalam air tampak bergeser dan kurang miring
-    const a2 = Math.atan(Math.tan(a) / 1.33);
-    const sisa = L * (1 - t);
-    pensil(xs + geser, G.air, xs + geser + Math.sin(a2) * sisa, G.air + Math.cos(a2) * sisa * .9, '#eab308');
-  } else pensil(x1, y1, x2, y2, '#facc15');
-  ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(x1, y1, 3, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(100,116,139,.8)'; ctx.lineWidth = 3; ctx.strokeRect(G.x, G.y, G.w, G.h);
-  ctx.font = '13px sans-serif'; ctx.fillStyle = '#475569'; ctx.fillText('👁️ dilihat dari samping', 10, 250);
-  requestAnimationFrame(loop);
+function animasi(dari, ke, ms, ubah, selesai) {
+  const t0 = performance.now();
+  (function f(t) { const p = Math.min(1, (t - t0) / ms), e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2; ubah(dari + (ke - dari) * e); if (p < 1) requestAnimationFrame(f); else if (selesai) selesai(); })(t0);
 }
-loop();
-</script></body></html>
+$('#masuk').onclick = () => {
+  if (S.didalam) return; $('#masuk').disabled = true;
+  const x0 = S.px, y0 = S.py;
+  const [tx, ty] = posDalam(+$('#miring').value);
+  animasi(0, 1, 1100, (p) => { S.px = x0 + (tx - x0) * p; S.py = y0 + (ty - y0) * p - Math.sin(p * Math.PI) * 30; S.didalam = p > .5; gambar(); }, () => {
+    S.didalam = true; gambar(); $('#tuangBtn').disabled = false; $('#angkat').disabled = false;
+    $('#info').textContent = 'Pensil di dalam gelas kosong tampak lurus. Sekarang tuang air sampai setengah gelas. Tebak dulu: apa yang akan terlihat?';
+  });
+};
+$('#tuangBtn').onclick = () => {
+  if (S.adaAir) return; $('#tuangBtn').disabled = true; S.adaAir = true;
+  $('#tuang').setAttribute('opacity', 1);
+  animasi(216, AIR_PENUH, 1600, (y) => { S.air = y; gambar(); }, () => {
+    $('#tuang').setAttribute('opacity', 0); $('#cahaya').disabled = false;
+    $('#info').textContent = 'Wah! Pensil tampak PATAH dan bergeser tepat di permukaan air. Geser kemiringan pensil. Apakah "patahnya" ikut berubah?';
+  });
+};
+$('#miring').oninput = () => { if (S.didalam) [S.px, S.py] = posDalam(+$('#miring').value); gambar(); if (S.adaAir && S.didalam) $('#info').textContent = 'Makin miring pensilnya, makin jelas tampak patah. Kalau tegak lurus, hampir tidak tampak patah. Penasaran kenapa? Tekan "Tampilkan jalan cahaya".'; };
+$('#cahaya').onclick = () => {
+  S.sinar = !S.sinar; $('#cahaya').classList.toggle('on', S.sinar); gambar();
+  $('#info').textContent = S.sinar ? 'Cahaya dari ujung pensil BERBELOK saat keluar dari air ke udara. Lihat kotak \"Jalan cahaya\": mata mengira cahaya datang lurus (garis putus-putus), jadi ujung pensil tampak lebih dangkal. Garis abu-abu di gelas = posisi pensil sebenarnya.' : 'Jalan cahaya disembunyikan.';
+};
+$('#angkat').onclick = () => {
+  if (!S.didalam) return;
+  S.sinar = false; $('#cahaya').classList.remove('on');
+  const x0 = S.px, y0 = S.py;
+  animasi(0, 1, 1000, (p) => { S.px = x0 + (80 - x0) * p; S.py = y0 + (44 - y0) * p - Math.sin(p * Math.PI) * 30; S.didalam = p < .5; gambar(); }, () => {
+    S.didalam = false; gambar(); $('#masuk').disabled = false; $('#angkat').disabled = true;
+    $('#info').textContent = 'Pensil diangkat: utuh dan lurus! Pensilnya tidak pernah patah. Yang berubah adalah arah cahaya, sehingga mata kita "tertipu".';
+  });
+};
+gambar();
+</script><!--kit:mulai--><style>
+/* Kit panduan media interaktif: bilah misi, sorotan langkah, kesimpulan, dan panduan guru.
+   Disisipkan ke setiap berkas seed/media/*.html oleh tools/pasang-kit-media.js. */
+html.kit body{display:flex;flex-direction:column;height:100%;margin:0}
+html.kit .kit-isi{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+html.kit .kit-isi>.app{flex:1;min-height:0;height:auto!important}
+.kit-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:linear-gradient(90deg,var(--kit-a,#0f766e),var(--kit-b,#14b8a6));color:#fff;font-family:"Segoe UI",system-ui,Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);position:relative;z-index:5}
+.kit-misi{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.kit-no{flex:0 0 auto;background:#fff;color:var(--kit-a,#0f766e);font-weight:900;border-radius:99px;padding:3px 10px;font-size:clamp(12px,1.7vw,15px);white-space:nowrap}
+.kit-teks{font-weight:800;font-size:clamp(13px,2vw,18px);line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.kit-titik{display:flex;gap:4px;flex:0 0 auto}
+.kit-titik i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);transition:background .3s,transform .3s}
+.kit-titik i.ok{background:#fde047}
+.kit-titik i.kini{background:#fff;transform:scale(1.3)}
+.kit-tb{font:inherit;font-weight:800;font-size:clamp(12px,1.7vw,15px);border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:6px 10px;cursor:pointer;white-space:nowrap;box-shadow:none!important}
+.kit-tb:hover{background:rgba(255,255,255,.3)}
+.kit-tb.denyut{background:#fde047;color:#422006;border-color:#fde047;animation:kitDenyut 1s ease-in-out infinite}
+@keyframes kitDenyut{50%{transform:scale(1.08)}}
+.kit-sorot{outline:4px solid #f59e0b!important;outline-offset:3px;animation:kitSorot 1.2s ease-in-out infinite!important}
+@keyframes kitSorot{50%{outline-color:rgba(245,158,11,.25)}}
+.kit-tunjuk{position:fixed;z-index:20;font-size:30px;pointer-events:none;animation:kitTunjuk .9s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+@keyframes kitTunjuk{50%{transform:translateY(-8px)}}
+.kit-toast{position:fixed;left:50%;top:56px;transform:translateX(-50%) translateY(-20px);opacity:0;background:#16a34a;color:#fff;font:800 clamp(13px,2vw,17px) "Segoe UI",system-ui,sans-serif;padding:8px 16px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:all .35s;z-index:30;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.kit-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.kit-lapis{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:40;display:flex;align-items:center;justify-content:center;padding:12px;font-family:"Segoe UI",system-ui,Arial,sans-serif}
+.kit-lapis[hidden]{display:none}
+.kit-kartu{background:#fff;color:#1c1917;border-radius:22px;max-width:760px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:kitMuncul .25s ease}
+@keyframes kitMuncul{from{transform:scale(.92);opacity:0}}
+.kit-kepala{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(90deg,var(--kit-a,#0f766e),var(--kit-b,#14b8a6));color:#fff;position:sticky;top:0}
+.kit-kepala h2{margin:0;flex:1;font-size:clamp(16px,2.6vw,22px)}
+.kit-tutup{font:inherit;font-weight:900;font-size:18px;border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer}
+.kit-badan{padding:12px 18px 16px;font-size:clamp(14px,2vw,18px);line-height:1.5}
+.kit-badan h3{margin:14px 0 6px;font-size:clamp(14px,2vw,17px);color:var(--kit-a,#0f766e);display:flex;align-items:center;gap:6px}
+.kit-badan h3:first-child{margin-top:0}
+.kit-badan ol,.kit-badan ul{margin:0;padding-left:1.4em}
+.kit-badan li{margin:3px 0}
+.kit-badan li.ok::marker{color:#16a34a}
+.kit-badan li.ok{color:#15803d}
+.kit-tujuan{background:#f0fdfa;border-left:6px solid var(--kit-a,#0f766e);border-radius:12px;padding:8px 12px}
+.kit-inti{background:linear-gradient(135deg,#fef9c3,#fef3c7);border:3px solid #facc15;border-radius:18px;padding:12px 16px;font-size:clamp(16px,2.5vw,22px);font-weight:700;line-height:1.45}
+.kit-inti b{color:#b45309}
+.kit-tanya{background:#eff6ff;border-radius:14px;padding:8px 12px;margin-top:10px}
+.kit-catat{font-size:clamp(12px,1.6vw,14px);color:#64748b;margin-top:10px}
+.kit-pita{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.kit-pita button{font:inherit;font-weight:800;border:2px solid var(--kit-a,#0f766e);color:var(--kit-a,#0f766e);background:#fff;border-radius:12px;padding:7px 12px;cursor:pointer}
+.kit-pita button.utama{background:var(--kit-a,#0f766e);color:#fff}
+.kit-hore{position:fixed;inset:0;pointer-events:none;z-index:35;overflow:hidden}
+.kit-hore span{position:absolute;top:-30px;font-size:24px;animation:kitHore 1.8s ease-in forwards}
+@keyframes kitHore{to{transform:translateY(110vh) rotate(540deg)}}
+@media (max-width:560px){.kit-titik{display:none}.kit-tb .kit-lbl{display:none}}
+
+/* Poles tampilan untuk media yang memakai kerangka .stage/.info/.bar (media versi 8) */
+html.kit-poles body{background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.9),transparent 45%),var(--kit-latar,#f0fdfa)!important}
+html.kit-poles .stage{box-shadow:0 8px 24px rgba(15,23,42,.12),inset 0 0 0 1px rgba(255,255,255,.6)}
+html.kit-poles .kartu,html.kit-poles .status,html.kit-poles .termo,html.kit-poles .kartu-baris,html.kit-poles .wadah{box-shadow:0 6px 18px rgba(15,23,42,.08)}
+html.kit-poles .bar button,html.kit-poles .kotak-baris button,html.kit-poles .bulan button,html.kit-poles .piring button{transition:transform .12s,box-shadow .12s,background .2s}
+html.kit-poles .bar button:hover,html.kit-poles .kotak-baris button:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.12)}
+html.kit-poles .info{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid rgba(15,23,42,.08);box-shadow:0 4px 14px rgba(15,23,42,.08);font-weight:600}
+html.kit-poles .info::before{content:"🧑‍🔬";font-size:1.6em;flex:0 0 auto;line-height:1}
+html.kit-poles .info.kit-baru{animation:kitInfo .5s ease}
+@keyframes kitInfo{0%{box-shadow:0 0 0 5px #facc15;transform:scale(1.02)}100%{transform:none}}
+</style>
+<script>window.KIT = {"warna":["#1d4ed8","#3b82f6"],"latar":"#eff6ff","poles":true,"sembunyi":"h1","judul":"Pensil yang tampak patah","tujuan":"Siswa menemukan bahwa cahaya dibiaskan (berbelok) saat melewati dua zat bening yang berbeda, sehingga benda di dalam air tampak patah.","langkah":[{"t":"Tekan \"Masukkan pensil\"","klik":"#masuk"},{"t":"Tekan \"Tuang air\". Tebak dulu apa yang terjadi!","klik":"#tuangBtn"},{"t":"Geser kemiringan pensil","ubah":"#miring"},{"t":"Tekan \"Tampilkan jalan cahaya\"","klik":"#cahaya"},{"t":"Angkat pensil: benarkah patah?","klik":"#angkat"}],"inti":"Pensil <b>tidak patah</b>. Cahaya <b>berbelok (dibiaskan)</b> saat keluar dari air ke udara. Mata mengira cahaya datang lurus, sehingga bagian pensil di dalam air tampak bergeser. Sifat ini disebut <b>cahaya dapat dibiaskan</b>.","tanya":["Mengapa dasar kolam tampak lebih dangkal dari sebenarnya?","Di mana lagi kamu melihat pembiasan cahaya?"],"guru":{"cara":["Biarkan siswa mencoba dulu tanpa dijelaskan. Tugas guru di layar pemantik adalah memancing rasa ingin tahu, bukan memberi jawaban.","Minta siswa menebak sebelum menekan tombol: \"Menurutmu apa yang akan terjadi?\"","Siapkan gelas bening, air, dan pensil sungguhan untuk dicoba setelah media."],"tanya":["Apa yang berubah setelah air dituang?","Dari mana asal cahaya yang sampai ke mata kita?"]}};</script>
+<script>
+/* Kit panduan media interaktif (lihat kit.css). Membaca window.KIT:
+   { judul, warna:[a,b], latar, poles, sembunyi, tujuan,
+     langkah:[{ t:'teks langkah', klik:'selektor', ubah:'selektor', acara:'nama', kali:n, sorot:'selektor' }],
+     inti:'kesimpulan (HTML)', tanya:['pertanyaan untuk siswa'],
+     guru:{ cara:['langkah memakai di kelas'], tanya:['pertanyaan pemandu'], catatan:'...' } }
+   Media dapat menandai langkah dari kodenya sendiri dengan kitLangkah('nama'). */
+(function () {
+  var K = window.KIT; if (!K) return;
+  var L = K.langkah || [], hitung = L.map(function () { return 0; }), beres = L.map(function () { return false; });
+  var root = document.documentElement, bar, toastEl, lapisan, sudahHore = false, tToast;
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function kini() { for (var i = 0; i < L.length; i++) if (!beres[i]) return i; return -1; }
+  function selesaiSemua() { return L.length && kini() === -1; }
+
+  function bangun() {
+    root.classList.add('kit'); if (K.poles) root.classList.add('kit-poles');
+    if (K.warna) { root.style.setProperty('--kit-a', K.warna[0]); root.style.setProperty('--kit-b', K.warna[1]); }
+    if (K.latar) root.style.setProperty('--kit-latar', K.latar);
+    if (K.sembunyi) Array.prototype.forEach.call(document.querySelectorAll(K.sembunyi), function (e) { e.hidden = true; });
+    var isi = document.createElement('div'); isi.className = 'kit-isi';
+    Array.prototype.slice.call(document.body.childNodes).forEach(function (n) { if (n.nodeName !== 'SCRIPT' && n.nodeName !== 'STYLE') isi.appendChild(n); });
+    bar = document.createElement('div'); bar.className = 'kit-bar';
+    bar.innerHTML = '<div class="kit-misi"><span class="kit-no"></span><span class="kit-teks"></span></div>' +
+      '<div class="kit-titik">' + L.map(function () { return '<i></i>'; }).join('') + '</div>' +
+      '<button type="button" class="kit-tb" data-kit="inti" title="Kesimpulan">💡<span class="kit-lbl"> Kesimpulan</span></button>' +
+      '<button type="button" class="kit-tb" data-kit="guru" title="Panduan guru">👩‍🏫<span class="kit-lbl"> Guru</span></button>';
+    document.body.insertBefore(isi, document.body.firstChild);
+    document.body.insertBefore(bar, isi);
+    toastEl = document.createElement('div'); toastEl.className = 'kit-toast'; document.body.appendChild(toastEl);
+    lapisan = document.createElement('div'); lapisan.className = 'kit-lapis'; lapisan.hidden = true; document.body.appendChild(lapisan);
+    bar.addEventListener('click', function (e) { var b = e.target.closest('[data-kit]'); if (b) buka(b.dataset.kit); });
+    lapisan.addEventListener('click', function (e) {
+      if (e.target === lapisan || e.target.closest('.kit-tutup')) tutup();
+      var b = e.target.closest('[data-kit]'); if (b) { if (b.dataset.kit === 'ulang') location.reload(); else buka(b.dataset.kit); }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutup(); });
+    // Kotak umpan balik berkedip setiap kali isinya berubah, agar siswa tahu ada penjelasan baru
+    Array.prototype.forEach.call(document.querySelectorAll('.info'), function (el) {
+      var lama = el.textContent;
+      new MutationObserver(function () { if (el.textContent === lama) return; lama = el.textContent; el.classList.remove('kit-baru'); void el.offsetWidth; el.classList.add('kit-baru'); }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    perbarui();
+    setInterval(sorot, 700);
+    // Ukuran area media berubah karena bilah misi: minta kanvas menghitung ulang ukurannya
+    window.dispatchEvent(new Event('resize'));
+  }
+
+  function perbarui() {
+    var i = kini();
+    bar.querySelector('.kit-no').textContent = i === -1 ? '🎉 Selesai' : '🎯 Langkah ' + (i + 1) + '/' + L.length;
+    bar.querySelector('.kit-teks').textContent = i === -1 ? 'Hebat! Sekarang buka 💡 Kesimpulan.' : L[i].t;
+    Array.prototype.forEach.call(bar.querySelectorAll('.kit-titik i'), function (d, j) { d.className = beres[j] ? 'ok' : j === i ? 'kini' : ''; });
+    bar.querySelector('[data-kit="inti"]').classList.toggle('denyut', selesaiSemua());
+    sorot();
+  }
+
+  function terlihat(el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest('[hidden]'); }
+  function sorot() {
+    Array.prototype.forEach.call(document.querySelectorAll('.kit-sorot'), function (e) { e.classList.remove('kit-sorot'); });
+    var i = kini(); if (i === -1 || !lapisan.hidden) return;
+    var sel = L[i].sorot || L[i].klik || L[i].ubah; if (!sel) return;
+    var el = Array.prototype.find.call(document.querySelectorAll(sel), terlihat);
+    if (el && el.tagName !== 'svg' && el.tagName !== 'CANVAS') el.classList.add('kit-sorot');
+  }
+
+  function toast(t) { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(tToast); tToast = setTimeout(function () { toastEl.classList.remove('on'); }, 2200); }
+
+  function tandai(i) {
+    if (beres[i]) return;
+    hitung[i]++;
+    if (hitung[i] < (L[i].kali || 1)) { toast('👍 ' + hitung[i] + ' dari ' + L[i].kali + ' — lanjutkan!'); return; }
+    beres[i] = true;
+    if (selesaiSemua()) { hore(); toast('🎉 Semua langkah selesai! Buka 💡 Kesimpulan'); }
+    else toast('✔ Langkah ' + (i + 1) + ' selesai!');
+    perbarui();
+  }
+  function hore() {
+    if (sudahHore) return; sudahHore = true;
+    var h = document.createElement('div'); h.className = 'kit-hore';
+    for (var j = 0; j < 26; j++) h.innerHTML += '<span style="left:' + Math.random() * 100 + '%;animation-delay:' + Math.random() * .6 + 's">' + ['⭐', '🎉', '✨', '🌟'][j % 4] + '</span>';
+    document.body.appendChild(h); setTimeout(function () { h.remove(); }, 2800);
+  }
+  function cocok(e, kunci) {
+    // Hanya langkah pertama yang belum selesai dan cocok yang dihitung, agar langkah berselektor sama berjalan berurutan
+    if (!e.target.closest || e.target.closest('.kit-bar,.kit-lapis')) return;
+    for (var i = 0; i < L.length; i++) { var sel = L[i][kunci]; if (!beres[i] && sel && e.target.closest(sel)) { tandai(i); return; } }
+  }
+  // Ditunda agar penanganan klik milik media berjalan lebih dulu
+  document.addEventListener('click', function (e) { setTimeout(function () { cocok(e, 'klik'); }, 0); }, true);
+  ['input', 'change'].forEach(function (ev) { document.addEventListener(ev, function (e) { cocok(e, 'ubah'); }, true); });
+  window.kitLangkah = function (nama) { for (var i = 0; i < L.length; i++) if (!beres[i] && L[i].acara === nama) { tandai(i); return; } };
+
+  function kepala(judul) { return '<div class="kit-kepala"><h2>' + judul + '</h2><button type="button" class="kit-tutup" aria-label="Tutup">✕</button></div>'; }
+  function daftar(arr, tag) { return '<' + tag + '>' + (arr || []).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + tag + '>'; }
+  function buka(jenis) {
+    var h = '';
+    if (jenis === 'inti') {
+      h = kepala('💡 Kesimpulan') + '<div class="kit-badan">' +
+        (selesaiSemua() ? '' : '<p class="kit-catat">Belum semua langkah dicoba. Coba dulu, lalu cocokkan dengan kesimpulan ini.</p>') +
+        '<div class="kit-inti">' + (K.inti || '') + '</div>' +
+        (K.tanya && K.tanya.length ? '<div class="kit-tanya"><h3>🙋 Ayo jawab</h3>' + daftar(K.tanya, 'ol') + '</div>' : '') +
+        '<div class="kit-pita"><button type="button" class="utama kit-tutup">Kembali bermain</button></div></div>';
+    } else if (jenis === 'guru') {
+      var g = K.guru || {};
+      h = kepala('👩‍🏫 Panduan guru' + (K.judul ? ': ' + esc(K.judul) : '')) + '<div class="kit-badan">' +
+        '<h3>🎯 Tujuan pembelajaran</h3><div class="kit-tujuan">' + (K.tujuan || '') + '</div>' +
+        '<h3>🧭 Langkah siswa (tampil di bilah atas)</h3><ol>' + L.map(function (s, i) { return '<li class="' + (beres[i] ? 'ok' : '') + '">' + esc(s.t) + (beres[i] ? ' ✔' : '') + '</li>'; }).join('') + '</ol>' +
+        (g.cara ? '<h3>🏫 Cara memakai di kelas</h3>' + daftar(g.cara, 'ol') : '') +
+        (g.tanya ? '<h3>❓ Pertanyaan pemandu untuk siswa</h3>' + daftar(g.tanya, 'ul') : '') +
+        '<h3>💡 Kesimpulan yang diharapkan</h3><div class="kit-inti">' + (K.inti || '') + '</div>' +
+        (g.catatan ? '<p class="kit-catat">📝 ' + g.catatan + '</p>' : '') +
+        '<p class="kit-catat">Tips: tekan tombol layar penuh di LMS agar media tampak besar di proyektor. Bilah oranye menyorot tombol yang perlu ditekan siswa.</p>' +
+        '<div class="kit-pita"><button type="button" class="utama kit-tutup">Tutup</button><button type="button" data-kit="inti">💡 Tampilkan kesimpulan</button><button type="button" data-kit="ulang">🔁 Mulai ulang media</button></div></div>';
+    }
+    lapisan.innerHTML = '<div class="kit-kartu" role="dialog" aria-modal="true">' + h + '</div>';
+    lapisan.hidden = false; sorot();
+  }
+  function tutup() { lapisan.hidden = true; sorot(); }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bangun); else bangun();
+})();
+</script><!--kit:selesai--></body></html>

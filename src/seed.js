@@ -10,7 +10,7 @@ const db = require('./db');
 const { JENIS_KOMPONEN, isiBawaan } = require('./html');
 
 const SEED_MEDIA = path.join(__dirname, '..', 'seed', 'media');
-const MATERI_VERSI = '8';
+const MATERI_VERSI = '10'; // 10: thumbnail media interaktif di Pustaka Media; // 9: media interaktif diberi panduan misi, kesimpulan, dan panduan guru
 const { MATERI } = require('./materi-lengkap');
 const { BAB_KELAS3 } = require('./materi-kelas3');
 
@@ -88,10 +88,17 @@ const REFLEKSI = {
   rotasi: '<ul><li>Jelaskan kepada teman: mengapa ada siang dan malam?</li><li>Dulu, apa yang kamu kira tentang gerak Matahari? Apakah pendapatmu berubah sekarang?</li><li>Bagaimana kamu bisa membuktikan rotasi Bumi sendiri? (Petunjuk: amati bayangan tiang bendera pada pagi dan sore hari.)</li></ul>',
 };
 
+// Thumbnail media interaktif bawaan: seed/media/thumb/<nama>.jpg -> data/media/contoh-<nama>.thumb.jpg
+function salinThumb(file) {
+  const src = path.join(SEED_MEDIA, 'thumb', file.replace(/\.html?$/i, '.jpg'));
+  if (/\.html?$/i.test(file) && fs.existsSync(src)) fs.copyFileSync(src, path.join(db.MEDIA_DIR, `contoh-${file.replace(/\.html?$/i, '.thumb.jpg')}`));
+}
+
 function tambahMedia(file, judul, jenis, mime) {
   const src = path.join(SEED_MEDIA, file);
   const dest = `contoh-${file}`;
   fs.copyFileSync(src, path.join(db.MEDIA_DIR, dest));
+  salinThumb(file);
   return Number(db.run('INSERT INTO media (file, nama_asli, judul, jenis, mime, ukuran, sumber, lisensi) VALUES (?,?,?,?,?,?,?,?)',
     dest, file, judul, jenis, mime, fs.statSync(src).size, 'Ilustrasi contoh bawaan LMS', 'Bebas dipakai dan diubah sekolah').lastInsertRowid);
 }
@@ -503,6 +510,7 @@ function segarkanMediaContoh(log) {
     const src = path.join(SEED_MEDIA, m.file.slice('contoh-'.length));
     if (!fs.existsSync(src)) continue;
     fs.copyFileSync(src, path.join(db.MEDIA_DIR, m.file));
+    salinThumb(m.file.slice('contoh-'.length));
     db.run('UPDATE media SET ukuran = ? WHERE id = ?', fs.statSync(src).size, m.id);
     log.push('media disegarkan');
   }

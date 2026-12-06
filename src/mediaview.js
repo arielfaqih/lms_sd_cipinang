@@ -1,6 +1,17 @@
 // Menampilkan media dengan pemutar bawaan browser (F6)
 'use strict';
+const fs = require('fs');
+const path = require('path');
+const db = require('./db');
 const { html, raw } = require('./html');
+
+// Thumbnail media interaktif (HTML): berkas <nama>.thumb.jpg di samping berkas medianya.
+// Media bawaan sudah membawa thumbnail; media HTML unggahan guru memakai label "Interaktif".
+function berkasThumb(m) {
+  if (m.jenis !== 'animasi' || !/\.html?$/i.test(m.file || '')) return null;
+  const f = m.file.replace(/\.html?$/i, '.thumb.jpg');
+  return fs.existsSync(path.join(db.MEDIA_DIR, f)) ? f : null;
+}
 
 const url = (f) => '/berkas/' + encodeURIComponent(f);
 
@@ -16,7 +27,7 @@ function renderMedia(m, { ringkas = false } = {}) {
       return html`<div class="m-audio"><b>${alt}</b><audio src="${url(m.file)}" controls preload="metadata"></audio></div>`;
     case 'animasi':
       if (/\.gif$/i.test(m.file)) return html`<img class="m-img" src="${url(m.file)}" alt="${alt}">`;
-      return html`<iframe class="m-frame" src="${url(m.file)}" title="${alt}" sandbox="allow-scripts" loading="lazy" allow="fullscreen"></iframe>`;
+      return html`<iframe class="m-frame" src="${url(m.file)}?v=${m.ukuran || 0}" title="${alt}" sandbox="allow-scripts" loading="lazy" allow="fullscreen"></iframe>`;
     case 'pdf':
       return html`<div class="m-doc">${ringkas ? '' : html`<iframe class="m-frame" src="${url(m.file)}#view=FitH" title="${alt}"></iframe>`}
         <a class="btn small" href="${url(m.file)}" target="_blank" rel="noopener">Buka PDF</a>
@@ -55,7 +66,8 @@ function renderFigure(m, { caption = true } = {}) {
   } else if (m.jenis === 'audio') {
     stage = html`<div class="m-audio-card"><span class="m-audio-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><b>${m.judul}</b><audio src="${src}" controls preload="metadata"></audio></div>`;
   } else if (m.jenis === 'animasi') {
-    stage = html`<iframe class="m-frame" src="${src}" title="${m.judul}" sandbox="allow-scripts" loading="lazy" allow="fullscreen"></iframe>`;
+    // ?v=ukuran: media interaktif bawaan yang diperbarui langsung dimuat ulang, tidak memakai salinan lama di cache browser
+    stage = html`<iframe class="m-frame" src="${src}?v=${m.ukuran || 0}" title="${m.judul}" sandbox="allow-scripts" loading="lazy" allow="fullscreen"></iframe>`;
     acts.push(btn('data-fs', raw(IC_FS), 'Layar penuh'));
   } else if (m.jenis === 'pdf' || (m.jenis === 'ppt' && m.file_pdf)) {
     kind = 'doc';
@@ -82,8 +94,10 @@ function thumb(m) {
   if (!m) return '';
   if (m.jenis === 'gambar' || (m.jenis === 'animasi' && /\.gif$/i.test(m.file))) return html`<img src="${url(m.file)}" alt="" loading="lazy">`;
   if (m.jenis === 'video') return html`<video src="${url(m.file)}#t=1" preload="metadata" muted playsinline></video>`;
+  const tb = berkasThumb(m);
+  if (tb) return html`<img class="thumb-shot" src="${url(tb)}?v=${m.ukuran || 0}" alt="" loading="lazy">`;
   const label = { audio: '♪ Audio', animasi: '✦ Interaktif', pdf: 'PDF', ppt: 'PPT' }[m.jenis] || '?';
   return html`<span class="thumb-label t-${m.jenis}">${label}</span>`;
 }
 
-module.exports = { renderMedia, renderFigure, thumb, url };
+module.exports = { renderMedia, renderFigure, thumb, url, berkasThumb };

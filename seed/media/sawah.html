@@ -49,6 +49,7 @@ $('#stage').addEventListener('click', (e) => {
   const akhir = rantai[rantai.length - 1];
   if ((MAKAN[m] || []).includes(akhir)) {
     rantai.push(m); tampil();
+    if (m === 'elang') window.kitLangkah && kitLangkah('rantai');
     $('#info').textContent = m === 'elang' ? '🎉 Elang adalah puncak rantai makanan. Rantaimu lengkap! Coba buat rantai lain.' : `Benar, ${m} memakan ${akhir}. Siapa yang memakan ${m}?`;
   } else $('#info').textContent = `Hmm, ${m} tidak memakan ${akhir}. Coba hewan lain.`;
 });
@@ -60,4 +61,189 @@ $('#punah').onclick = () => {
   document.querySelectorAll('[data-m="padi"]').forEach((x) => x.classList.add('habis'));
   $('#info').textContent = 'Tanpa ular, tikus tidak ada yang memangsa. Tikus berkembang biak sangat banyak dan menghabiskan padi! Petani gagal panen.';
 };
-</script></body></html>
+</script><!--kit:mulai--><style>
+/* Kit panduan media interaktif: bilah misi, sorotan langkah, kesimpulan, dan panduan guru.
+   Disisipkan ke setiap berkas seed/media/*.html oleh tools/pasang-kit-media.js. */
+html.kit body{display:flex;flex-direction:column;height:100%;margin:0}
+html.kit .kit-isi{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+html.kit .kit-isi>.app{flex:1;min-height:0;height:auto!important}
+.kit-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:linear-gradient(90deg,var(--kit-a,#0f766e),var(--kit-b,#14b8a6));color:#fff;font-family:"Segoe UI",system-ui,Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);position:relative;z-index:5}
+.kit-misi{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.kit-no{flex:0 0 auto;background:#fff;color:var(--kit-a,#0f766e);font-weight:900;border-radius:99px;padding:3px 10px;font-size:clamp(12px,1.7vw,15px);white-space:nowrap}
+.kit-teks{font-weight:800;font-size:clamp(13px,2vw,18px);line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.kit-titik{display:flex;gap:4px;flex:0 0 auto}
+.kit-titik i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);transition:background .3s,transform .3s}
+.kit-titik i.ok{background:#fde047}
+.kit-titik i.kini{background:#fff;transform:scale(1.3)}
+.kit-tb{font:inherit;font-weight:800;font-size:clamp(12px,1.7vw,15px);border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:6px 10px;cursor:pointer;white-space:nowrap;box-shadow:none!important}
+.kit-tb:hover{background:rgba(255,255,255,.3)}
+.kit-tb.denyut{background:#fde047;color:#422006;border-color:#fde047;animation:kitDenyut 1s ease-in-out infinite}
+@keyframes kitDenyut{50%{transform:scale(1.08)}}
+.kit-sorot{outline:4px solid #f59e0b!important;outline-offset:3px;animation:kitSorot 1.2s ease-in-out infinite!important}
+@keyframes kitSorot{50%{outline-color:rgba(245,158,11,.25)}}
+.kit-tunjuk{position:fixed;z-index:20;font-size:30px;pointer-events:none;animation:kitTunjuk .9s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+@keyframes kitTunjuk{50%{transform:translateY(-8px)}}
+.kit-toast{position:fixed;left:50%;top:56px;transform:translateX(-50%) translateY(-20px);opacity:0;background:#16a34a;color:#fff;font:800 clamp(13px,2vw,17px) "Segoe UI",system-ui,sans-serif;padding:8px 16px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:all .35s;z-index:30;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.kit-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.kit-lapis{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:40;display:flex;align-items:center;justify-content:center;padding:12px;font-family:"Segoe UI",system-ui,Arial,sans-serif}
+.kit-lapis[hidden]{display:none}
+.kit-kartu{background:#fff;color:#1c1917;border-radius:22px;max-width:760px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:kitMuncul .25s ease}
+@keyframes kitMuncul{from{transform:scale(.92);opacity:0}}
+.kit-kepala{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(90deg,var(--kit-a,#0f766e),var(--kit-b,#14b8a6));color:#fff;position:sticky;top:0}
+.kit-kepala h2{margin:0;flex:1;font-size:clamp(16px,2.6vw,22px)}
+.kit-tutup{font:inherit;font-weight:900;font-size:18px;border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer}
+.kit-badan{padding:12px 18px 16px;font-size:clamp(14px,2vw,18px);line-height:1.5}
+.kit-badan h3{margin:14px 0 6px;font-size:clamp(14px,2vw,17px);color:var(--kit-a,#0f766e);display:flex;align-items:center;gap:6px}
+.kit-badan h3:first-child{margin-top:0}
+.kit-badan ol,.kit-badan ul{margin:0;padding-left:1.4em}
+.kit-badan li{margin:3px 0}
+.kit-badan li.ok::marker{color:#16a34a}
+.kit-badan li.ok{color:#15803d}
+.kit-tujuan{background:#f0fdfa;border-left:6px solid var(--kit-a,#0f766e);border-radius:12px;padding:8px 12px}
+.kit-inti{background:linear-gradient(135deg,#fef9c3,#fef3c7);border:3px solid #facc15;border-radius:18px;padding:12px 16px;font-size:clamp(16px,2.5vw,22px);font-weight:700;line-height:1.45}
+.kit-inti b{color:#b45309}
+.kit-tanya{background:#eff6ff;border-radius:14px;padding:8px 12px;margin-top:10px}
+.kit-catat{font-size:clamp(12px,1.6vw,14px);color:#64748b;margin-top:10px}
+.kit-pita{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.kit-pita button{font:inherit;font-weight:800;border:2px solid var(--kit-a,#0f766e);color:var(--kit-a,#0f766e);background:#fff;border-radius:12px;padding:7px 12px;cursor:pointer}
+.kit-pita button.utama{background:var(--kit-a,#0f766e);color:#fff}
+.kit-hore{position:fixed;inset:0;pointer-events:none;z-index:35;overflow:hidden}
+.kit-hore span{position:absolute;top:-30px;font-size:24px;animation:kitHore 1.8s ease-in forwards}
+@keyframes kitHore{to{transform:translateY(110vh) rotate(540deg)}}
+@media (max-width:560px){.kit-titik{display:none}.kit-tb .kit-lbl{display:none}}
+
+/* Poles tampilan untuk media yang memakai kerangka .stage/.info/.bar (media versi 8) */
+html.kit-poles body{background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.9),transparent 45%),var(--kit-latar,#f0fdfa)!important}
+html.kit-poles .stage{box-shadow:0 8px 24px rgba(15,23,42,.12),inset 0 0 0 1px rgba(255,255,255,.6)}
+html.kit-poles .kartu,html.kit-poles .status,html.kit-poles .termo,html.kit-poles .kartu-baris,html.kit-poles .wadah{box-shadow:0 6px 18px rgba(15,23,42,.08)}
+html.kit-poles .bar button,html.kit-poles .kotak-baris button,html.kit-poles .bulan button,html.kit-poles .piring button{transition:transform .12s,box-shadow .12s,background .2s}
+html.kit-poles .bar button:hover,html.kit-poles .kotak-baris button:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.12)}
+html.kit-poles .info{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid rgba(15,23,42,.08);box-shadow:0 4px 14px rgba(15,23,42,.08);font-weight:600}
+html.kit-poles .info::before{content:"🧑‍🔬";font-size:1.6em;flex:0 0 auto;line-height:1}
+html.kit-poles .info.kit-baru{animation:kitInfo .5s ease}
+@keyframes kitInfo{0%{box-shadow:0 0 0 5px #facc15;transform:scale(1.02)}100%{transform:none}}
+</style>
+<script>window.KIT = {"warna":["#1d4ed8","#3b82f6"],"latar":"#eff6ff","poles":true,"sembunyi":"h1","judul":"Ekosistem sawah","tujuan":"Siswa menyusun rantai makanan di sawah dan memperkirakan akibat bila satu makhluk hilang.","langkah":[{"t":"Susun rantai makanan dari padi sampai elang","acara":"rantai","sorot":"[data-m=\"padi\"]"},{"t":"Ketuk jamur. Apa perannya?","klik":"[data-m=\"jamur\"]"},{"t":"Tekan \"Bagaimana kalau ular diburu habis?\"","klik":"#punah"}],"inti":"Rantai makanan di sawah: <b>padi → tikus → ular → elang</b>. Padi adalah <b>produsen</b>; hewan adalah <b>konsumen</b>; jamur adalah <b>pengurai</b>. Jika satu makhluk hilang, <b>keseimbangan ekosistem terganggu</b>.","tanya":["Mengapa petani sebaiknya tidak memburu ular sawah?"]};</script>
+<script>
+/* Kit panduan media interaktif (lihat kit.css). Membaca window.KIT:
+   { judul, warna:[a,b], latar, poles, sembunyi, tujuan,
+     langkah:[{ t:'teks langkah', klik:'selektor', ubah:'selektor', acara:'nama', kali:n, sorot:'selektor' }],
+     inti:'kesimpulan (HTML)', tanya:['pertanyaan untuk siswa'],
+     guru:{ cara:['langkah memakai di kelas'], tanya:['pertanyaan pemandu'], catatan:'...' } }
+   Media dapat menandai langkah dari kodenya sendiri dengan kitLangkah('nama'). */
+(function () {
+  var K = window.KIT; if (!K) return;
+  var L = K.langkah || [], hitung = L.map(function () { return 0; }), beres = L.map(function () { return false; });
+  var root = document.documentElement, bar, toastEl, lapisan, sudahHore = false, tToast;
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function kini() { for (var i = 0; i < L.length; i++) if (!beres[i]) return i; return -1; }
+  function selesaiSemua() { return L.length && kini() === -1; }
+
+  function bangun() {
+    root.classList.add('kit'); if (K.poles) root.classList.add('kit-poles');
+    if (K.warna) { root.style.setProperty('--kit-a', K.warna[0]); root.style.setProperty('--kit-b', K.warna[1]); }
+    if (K.latar) root.style.setProperty('--kit-latar', K.latar);
+    if (K.sembunyi) Array.prototype.forEach.call(document.querySelectorAll(K.sembunyi), function (e) { e.hidden = true; });
+    var isi = document.createElement('div'); isi.className = 'kit-isi';
+    Array.prototype.slice.call(document.body.childNodes).forEach(function (n) { if (n.nodeName !== 'SCRIPT' && n.nodeName !== 'STYLE') isi.appendChild(n); });
+    bar = document.createElement('div'); bar.className = 'kit-bar';
+    bar.innerHTML = '<div class="kit-misi"><span class="kit-no"></span><span class="kit-teks"></span></div>' +
+      '<div class="kit-titik">' + L.map(function () { return '<i></i>'; }).join('') + '</div>' +
+      '<button type="button" class="kit-tb" data-kit="inti" title="Kesimpulan">💡<span class="kit-lbl"> Kesimpulan</span></button>' +
+      '<button type="button" class="kit-tb" data-kit="guru" title="Panduan guru">👩‍🏫<span class="kit-lbl"> Guru</span></button>';
+    document.body.insertBefore(isi, document.body.firstChild);
+    document.body.insertBefore(bar, isi);
+    toastEl = document.createElement('div'); toastEl.className = 'kit-toast'; document.body.appendChild(toastEl);
+    lapisan = document.createElement('div'); lapisan.className = 'kit-lapis'; lapisan.hidden = true; document.body.appendChild(lapisan);
+    bar.addEventListener('click', function (e) { var b = e.target.closest('[data-kit]'); if (b) buka(b.dataset.kit); });
+    lapisan.addEventListener('click', function (e) {
+      if (e.target === lapisan || e.target.closest('.kit-tutup')) tutup();
+      var b = e.target.closest('[data-kit]'); if (b) { if (b.dataset.kit === 'ulang') location.reload(); else buka(b.dataset.kit); }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutup(); });
+    // Kotak umpan balik berkedip setiap kali isinya berubah, agar siswa tahu ada penjelasan baru
+    Array.prototype.forEach.call(document.querySelectorAll('.info'), function (el) {
+      var lama = el.textContent;
+      new MutationObserver(function () { if (el.textContent === lama) return; lama = el.textContent; el.classList.remove('kit-baru'); void el.offsetWidth; el.classList.add('kit-baru'); }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    perbarui();
+    setInterval(sorot, 700);
+    // Ukuran area media berubah karena bilah misi: minta kanvas menghitung ulang ukurannya
+    window.dispatchEvent(new Event('resize'));
+  }
+
+  function perbarui() {
+    var i = kini();
+    bar.querySelector('.kit-no').textContent = i === -1 ? '🎉 Selesai' : '🎯 Langkah ' + (i + 1) + '/' + L.length;
+    bar.querySelector('.kit-teks').textContent = i === -1 ? 'Hebat! Sekarang buka 💡 Kesimpulan.' : L[i].t;
+    Array.prototype.forEach.call(bar.querySelectorAll('.kit-titik i'), function (d, j) { d.className = beres[j] ? 'ok' : j === i ? 'kini' : ''; });
+    bar.querySelector('[data-kit="inti"]').classList.toggle('denyut', selesaiSemua());
+    sorot();
+  }
+
+  function terlihat(el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest('[hidden]'); }
+  function sorot() {
+    Array.prototype.forEach.call(document.querySelectorAll('.kit-sorot'), function (e) { e.classList.remove('kit-sorot'); });
+    var i = kini(); if (i === -1 || !lapisan.hidden) return;
+    var sel = L[i].sorot || L[i].klik || L[i].ubah; if (!sel) return;
+    var el = Array.prototype.find.call(document.querySelectorAll(sel), terlihat);
+    if (el && el.tagName !== 'svg' && el.tagName !== 'CANVAS') el.classList.add('kit-sorot');
+  }
+
+  function toast(t) { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(tToast); tToast = setTimeout(function () { toastEl.classList.remove('on'); }, 2200); }
+
+  function tandai(i) {
+    if (beres[i]) return;
+    hitung[i]++;
+    if (hitung[i] < (L[i].kali || 1)) { toast('👍 ' + hitung[i] + ' dari ' + L[i].kali + ' — lanjutkan!'); return; }
+    beres[i] = true;
+    if (selesaiSemua()) { hore(); toast('🎉 Semua langkah selesai! Buka 💡 Kesimpulan'); }
+    else toast('✔ Langkah ' + (i + 1) + ' selesai!');
+    perbarui();
+  }
+  function hore() {
+    if (sudahHore) return; sudahHore = true;
+    var h = document.createElement('div'); h.className = 'kit-hore';
+    for (var j = 0; j < 26; j++) h.innerHTML += '<span style="left:' + Math.random() * 100 + '%;animation-delay:' + Math.random() * .6 + 's">' + ['⭐', '🎉', '✨', '🌟'][j % 4] + '</span>';
+    document.body.appendChild(h); setTimeout(function () { h.remove(); }, 2800);
+  }
+  function cocok(e, kunci) {
+    // Hanya langkah pertama yang belum selesai dan cocok yang dihitung, agar langkah berselektor sama berjalan berurutan
+    if (!e.target.closest || e.target.closest('.kit-bar,.kit-lapis')) return;
+    for (var i = 0; i < L.length; i++) { var sel = L[i][kunci]; if (!beres[i] && sel && e.target.closest(sel)) { tandai(i); return; } }
+  }
+  // Ditunda agar penanganan klik milik media berjalan lebih dulu
+  document.addEventListener('click', function (e) { setTimeout(function () { cocok(e, 'klik'); }, 0); }, true);
+  ['input', 'change'].forEach(function (ev) { document.addEventListener(ev, function (e) { cocok(e, 'ubah'); }, true); });
+  window.kitLangkah = function (nama) { for (var i = 0; i < L.length; i++) if (!beres[i] && L[i].acara === nama) { tandai(i); return; } };
+
+  function kepala(judul) { return '<div class="kit-kepala"><h2>' + judul + '</h2><button type="button" class="kit-tutup" aria-label="Tutup">✕</button></div>'; }
+  function daftar(arr, tag) { return '<' + tag + '>' + (arr || []).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + tag + '>'; }
+  function buka(jenis) {
+    var h = '';
+    if (jenis === 'inti') {
+      h = kepala('💡 Kesimpulan') + '<div class="kit-badan">' +
+        (selesaiSemua() ? '' : '<p class="kit-catat">Belum semua langkah dicoba. Coba dulu, lalu cocokkan dengan kesimpulan ini.</p>') +
+        '<div class="kit-inti">' + (K.inti || '') + '</div>' +
+        (K.tanya && K.tanya.length ? '<div class="kit-tanya"><h3>🙋 Ayo jawab</h3>' + daftar(K.tanya, 'ol') + '</div>' : '') +
+        '<div class="kit-pita"><button type="button" class="utama kit-tutup">Kembali bermain</button></div></div>';
+    } else if (jenis === 'guru') {
+      var g = K.guru || {};
+      h = kepala('👩‍🏫 Panduan guru' + (K.judul ? ': ' + esc(K.judul) : '')) + '<div class="kit-badan">' +
+        '<h3>🎯 Tujuan pembelajaran</h3><div class="kit-tujuan">' + (K.tujuan || '') + '</div>' +
+        '<h3>🧭 Langkah siswa (tampil di bilah atas)</h3><ol>' + L.map(function (s, i) { return '<li class="' + (beres[i] ? 'ok' : '') + '">' + esc(s.t) + (beres[i] ? ' ✔' : '') + '</li>'; }).join('') + '</ol>' +
+        (g.cara ? '<h3>🏫 Cara memakai di kelas</h3>' + daftar(g.cara, 'ol') : '') +
+        (g.tanya ? '<h3>❓ Pertanyaan pemandu untuk siswa</h3>' + daftar(g.tanya, 'ul') : '') +
+        '<h3>💡 Kesimpulan yang diharapkan</h3><div class="kit-inti">' + (K.inti || '') + '</div>' +
+        (g.catatan ? '<p class="kit-catat">📝 ' + g.catatan + '</p>' : '') +
+        '<p class="kit-catat">Tips: tekan tombol layar penuh di LMS agar media tampak besar di proyektor. Bilah oranye menyorot tombol yang perlu ditekan siswa.</p>' +
+        '<div class="kit-pita"><button type="button" class="utama kit-tutup">Tutup</button><button type="button" data-kit="inti">💡 Tampilkan kesimpulan</button><button type="button" data-kit="ulang">🔁 Mulai ulang media</button></div></div>';
+    }
+    lapisan.innerHTML = '<div class="kit-kartu" role="dialog" aria-modal="true">' + h + '</div>';
+    lapisan.hidden = false; sorot();
+  }
+  function tutup() { lapisan.hidden = true; sorot(); }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bangun); else bangun();
+})();
+</script><!--kit:selesai--></body></html>
