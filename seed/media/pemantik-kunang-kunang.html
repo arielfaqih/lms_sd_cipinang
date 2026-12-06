@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ke mana perginya kunang-kunang?</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#0f172a;color:#f8fafc}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#fde047}
+  .stage{flex:1;min-height:0;position:relative;border:3px solid #334155;border-radius:20px;overflow:hidden}
+  canvas{width:100%;height:100%;display:block}
+  .hitung{position:absolute;left:10px;top:10px;background:rgba(15,23,42,.8);border-radius:12px;padding:5px 10px;font-weight:800;font-size:clamp(12px,1.8vw,16px)}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #475569;border-radius:14px;padding:8px 11px;cursor:pointer;background:#1e293b;color:#f8fafc;font-size:clamp(12px,1.7vw,15px)}
+  button.on{background:#16a34a;border-color:#22c55e}
+  button.buruk.on{background:#b91c1c;border-color:#ef4444}
+  .lbl{font-size:clamp(11px,1.5vw,13px);color:#94a3b8;text-align:center}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#1e293b;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Kendalikan desa. Bisakah kunang-kunang kembali?</h1>
+  <div class="stage"><canvas id="cv"></canvas><div class="hitung" id="hitung">✨ 0 kunang-kunang</div></div>
+  <div class="lbl">Perubahan di desa (ketuk untuk menyalakan/mematikan)</div>
+  <div class="bar" id="bar">
+    <button class="buruk" data-f="lampu">💡 Lampu sorot terang</button>
+    <button class="buruk" data-f="tebang">🪓 Pohon ditebang</button>
+    <button class="buruk" data-f="sampah">🗑️ Sungai kotor</button>
+    <button class="buruk" data-f="semprot">☠️ Semprot pestisida</button>
+  </div>
+  <div class="info" id="info">Dulu desa gelap, banyak pohon, dan sungai bersih. Nyalakan perubahan dan lihat apa yang terjadi.</div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const F = { lampu: false, tebang: false, sampah: false, semprot: false };
+const KET = {
+  lampu: ['Cahaya lampu yang terlalu terang membuat kunang-kunang sulit menemukan pasangan dengan kerlipnya.', 'Lampu diredupkan. Malam kembali gelap.'],
+  tebang: ['Pohon dan semak hilang. Kunang-kunang kehilangan tempat tinggal.', 'Pohon ditanam kembali. Ada tempat berlindung lagi.'],
+  sampah: ['Sungai kotor. Larva kunang-kunang hidup di tempat lembap dan bersih, kini banyak yang mati.', 'Sungai dibersihkan. Larva bisa tumbuh lagi.'],
+  semprot: ['Pestisida meracuni kunang-kunang dan siput kecil yang menjadi makanan larvanya.', 'Pestisida dihentikan. Makanan larva kembali.'],
+};
+let kk = [];
+for (let i = 0; i < 60; i++) kk.push({ x: Math.random(), y: .35 + Math.random() * .45, f: Math.random() * 6, v: Math.random() * .002 + .0005 });
+function ukur() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+addEventListener('resize', ukur); ukur();
+document.getElementById('bar').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f;
+  F[f] = !F[f]; b.classList.toggle('on', F[f]);
+  const n = Object.values(F).filter(Boolean).length;
+  document.getElementById('info').textContent = KET[f][F[f] ? 0 : 1] + (n === 0 ? ' 🌟 Kunang-kunang kembali! Jadi apa yang bisa kita lakukan?' : '');
+};
+function loop(t) {
+  const W = cv.width, H = cv.height;
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#020617'); g.addColorStop(1, '#1e293b');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (F.lampu) { const r = ctx.createRadialGradient(W * .8, H * .45, 5, W * .8, H * .45, W * .5); r.addColorStop(0, 'rgba(255,250,200,.85)'); r.addColorStop(1, 'rgba(255,250,200,0)'); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H); }
+  // sungai
+  ctx.fillStyle = F.sampah ? '#57534e' : '#1d4ed8'; ctx.fillRect(0, H * .82, W, H * .18);
+  if (F.sampah) { ctx.font = `${H * .06}px "Segoe UI Emoji"`; for (let i = 0; i < 6; i++) ctx.fillText(['🥤', '🛍️', '🧴'][i % 3], W * (.08 + i * .16), H * .93); }
+  // pohon
+  const pohon = F.tebang ? 2 : 8;
+  for (let i = 0; i < 8; i++) {
+    const x = W * (.06 + i * .125), y = H * .8;
+    ctx.fillStyle = '#3f2a14'; ctx.fillRect(x - 4, y - (i < pohon ? H * .25 : H * .05), 8, i < pohon ? H * .25 : H * .05);
+    if (i < pohon) { ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.arc(x, y - H * .3, H * .1, 0, 7); ctx.fill(); }
+  }
+  // rumah
+  ctx.fillStyle = '#334155'; ctx.fillRect(W * .7, H * .55, W * .14, H * .25); ctx.fillStyle = '#fbbf24'; ctx.fillRect(W * .74, H * .62, W * .03, H * .05);
+  if (F.lampu) { ctx.fillStyle = '#e5e7eb'; ctx.fillRect(W * .8 - 3, H * .45, 6, H * .35); ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(W * .8, H * .45, 10, 0, 7); ctx.fill(); }
+  // kunang-kunang
+  let target = 60; if (F.lampu) target -= 18; if (F.tebang) target -= 20; if (F.sampah) target -= 14; if (F.semprot) target -= 22;
+  target = Math.max(1, target);
+  let tampil = 0;
+  kk.forEach((k, i) => {
+    k.a = (k.a ?? 1) + ((i < target ? 1 : 0) - (k.a ?? 1)) * .03;
+    if (k.a < .02) return; tampil++;
+    k.x += Math.sin(t / 900 + i) * k.v; k.y += Math.cos(t / 700 + i) * k.v * .6;
+    const kedip = (Math.sin(t / 300 + k.f) + 1) / 2;
+    ctx.fillStyle = `rgba(253,224,71,${kedip * k.a})`; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(((k.x % 1) + 1) % 1 * W, k.y * H, 3 * devicePixelRatio, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  });
+  document.getElementById('hitung').textContent = `✨ ${kk.filter((k, i) => i < target).length} kunang-kunang`;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script></body></html>

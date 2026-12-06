@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bumi makin panas</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#f0fdf4;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#15803d}
+  .isi{flex:1;min-height:0;display:flex;gap:8px}
+  .stage{flex:1;min-width:0;position:relative;border:3px solid #bbf7d0;border-radius:20px;overflow:hidden;background:#7dd3fc;transition:background 1s}
+  .lapisan{position:absolute;inset:0;background:rgba(120,113,108,0);transition:background 1s;pointer-events:none}
+  .tanah{position:absolute;left:0;right:0;bottom:0;height:30%;background:#65a30d}
+  .air{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(37,99,235,.7);transition:height 1s}
+  .barang{position:absolute;bottom:28%;left:4%;right:4%;display:flex;justify-content:space-around;align-items:flex-end;font-size:clamp(26px,5vw,48px);line-height:1;flex-wrap:wrap}
+  .matahari{position:absolute;right:6%;top:6%;font-size:clamp(34px,6vw,60px)}
+  .termo{width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:3px solid #bbf7d0;border-radius:20px;padding:6px}
+  .tabung{flex:1;width:18px;background:#e5e7eb;border-radius:99px;position:relative;overflow:hidden}
+  #merkuri{position:absolute;left:0;right:0;bottom:0;background:#ef4444;transition:height .8s}
+  #suhu{font-weight:800;font-size:clamp(13px,2vw,17px)}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+  .bar b{font-size:clamp(12px,1.6vw,14px);color:#57534e}
+  button{font:inherit;font-weight:800;border:2px solid #86efac;border-radius:14px;padding:7px 10px;cursor:pointer;background:#fff;font-size:clamp(12px,1.7vw,15px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}.buruk{border-color:#fca5a5}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Kampung Kakek: apa yang membuat udara makin panas?</h1>
+  <div class="isi">
+    <div class="stage" id="stage"><div class="matahari">☀️</div><div class="tanah"></div><div class="barang" id="barang"></div><div class="air" id="air"></div><div class="lapisan" id="lapisan"></div></div>
+    <div class="termo"><span>🌡️</span><div class="tabung"><div id="merkuri"></div></div><span id="suhu">29°C</span></div>
+  </div>
+  <div class="bar"><b>Tambah:</b>
+    <button class="buruk" data-a="pabrik">🏭 Pabrik</button><button class="buruk" data-a="mobil">🚗 Kendaraan</button><button class="buruk" data-a="tebang">🪓 Tebang pohon</button><button class="buruk" data-a="bakar">🔥 Bakar sampah</button>
+  </div>
+  <div class="bar"><b>Aksi baik:</b>
+    <button data-a="tanam">🌳 Tanam pohon</button><button data-a="sepeda">🚲 Naik sepeda</button><button data-a="surya">🔆 Panel surya</button>
+  </div>
+  <div class="info" id="info">Dulu kampung sejuk: banyak pohon, sedikit kendaraan. Coba tambahkan sesuatu dan lihat termometernya.</div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let isi = ['🌳', '🌳', '🌳', '🏠', '🌳', '🌳', '🚲'];
+const AKSI = {
+  pabrik: [1.2, '🏭', null, 'Asap pabrik berisi gas yang memerangkap panas matahari di udara.'],
+  mobil: [.8, '🚗', '🚲', 'Kendaraan membakar bensin dan mengeluarkan asap. Udara makin panas.'],
+  tebang: [1, null, '🌳', 'Pohon ditebang. Tidak ada lagi yang menyerap asap dan meneduhkan. Hujan deras pun mudah menjadi banjir.'],
+  bakar: [.6, '🔥', null, 'Membakar sampah menambah asap di udara.'],
+  tanam: [-1, '🌳', null, 'Pohon menyerap gas penyebab panas, meneduhkan, dan menahan air hujan. 👍'],
+  sepeda: [-.6, '🚲', '🚗', 'Bersepeda tidak mengeluarkan asap. 👍'],
+  surya: [-.8, '🔆', '🏭', 'Listrik dari matahari tidak menghasilkan asap. 👍'],
+};
+let suhu = 29;
+function tampil() {
+  $('#barang').innerHTML = isi.map((e) => `<span>${e}</span>`).join('');
+  const t = Math.max(0, Math.min(1, (suhu - 27) / 8));
+  $('#merkuri').style.height = (20 + t * 80) + '%'; $('#suhu').textContent = suhu.toFixed(1).replace('.', ',') + '°C';
+  $('#stage').style.background = `rgb(${125 + t * 120},${211 - t * 80},${252 - t * 150})`;
+  $('#lapisan').style.background = `rgba(120,113,108,${t * .45})`;
+  const pohon = isi.filter((e) => e === '🌳').length;
+  $('#air').style.height = Math.max(0, (4 - pohon) * 6 + t * 10) + '%';
+}
+document.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => {
+  const [d, tambah, hapus, ket] = AKSI[b.dataset.a];
+  if (hapus) { const i = isi.indexOf(hapus); if (i >= 0) isi.splice(i, 1); else if (!tambah) { $('#info').textContent = 'Tidak ada lagi yang bisa diganti.'; return; } }
+  if (tambah && isi.length < 14) isi.push(tambah);
+  suhu = Math.max(27, Math.min(35, suhu + d)); tampil();
+  $('#info').textContent = ket + (suhu >= 33 ? ' 🥵 Panas sekali dan air mulai menggenang! Aksi apa yang bisa mendinginkan?' : '');
+});
+tampil();
+</script></body></html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ilustrasi ekosistem sawah</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#f0fdf4;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#15803d}
+  .stage{flex:1;min-height:0;position:relative;border:3px solid #bbf7d0;border-radius:20px;overflow:hidden;background:linear-gradient(#bae6fd 0 40%,#a3e635 40%)}
+  .mh{position:absolute;font-size:clamp(34px,6.5vw,64px);cursor:pointer;user-select:none;transition:transform .2s,opacity .5s;line-height:1;animation:goyang 3s ease-in-out infinite}
+  .mh:hover{transform:scale(1.15)}
+  .mh.dipilih{filter:drop-shadow(0 0 8px #facc15)}
+  .mh.habis{opacity:.15}
+  @keyframes goyang{50%{translate:0 -4px}}
+  .rantai{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;min-height:48px;background:#fff;border-radius:14px;padding:4px 8px;font-size:clamp(22px,4vw,34px)}
+  .rantai .ph{color:#cbd5e1;font-size:clamp(13px,2vw,17px);font-weight:700}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #86efac;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Siapa memakan siapa? Ketuk berurutan, mulai dari yang dimakan</h1>
+  <div class="stage" id="stage">
+    <div class="mh" data-m="padi" style="left:8%;top:48%">🌾</div><div class="mh" data-m="padi" style="left:30%;top:62%">🌾</div><div class="mh" data-m="padi" style="left:62%;top:55%">🌾</div>
+    <div class="mh" data-m="tikus" style="left:44%;top:70%">🐀</div><div class="mh" data-m="belalang" style="left:20%;top:72%">🦗</div>
+    <div class="mh" data-m="katak" style="left:78%;top:72%">🐸</div><div class="mh" data-m="ular" style="left:54%;top:44%">🐍</div>
+    <div class="mh" data-m="elang" style="left:70%;top:6%">🦅</div><div class="mh" data-m="jamur" style="left:88%;top:52%">🍄</div>
+  </div>
+  <div class="rantai" id="rantai"><span class="ph">Rantai makananmu muncul di sini</span></div>
+  <div class="bar"><button id="hapus">↩️ Hapus</button><button id="punah">🐍❌ Bagaimana kalau ular diburu habis?</button></div>
+  <div class="info" id="info">Contoh: ketuk padi 🌾, lalu hewan yang memakan padi, dan seterusnya.</div>
+</div>
+<script>
+const EMO = { padi: '🌾', tikus: '🐀', belalang: '🦗', katak: '🐸', ular: '🐍', elang: '🦅', jamur: '🍄' };
+const MAKAN = { tikus: ['padi'], belalang: ['padi'], katak: ['belalang'], ular: ['tikus', 'katak'], elang: ['ular', 'tikus'] };
+let rantai = [];
+const $ = (s) => document.querySelector(s);
+function tampil() {
+  $('#rantai').innerHTML = rantai.length ? rantai.map((m) => EMO[m]).join(' <span style="font-size:.6em">➡️</span> ') : '<span class="ph">Rantai makananmu muncul di sini</span>';
+}
+$('#stage').addEventListener('click', (e) => {
+  const el = e.target.closest('.mh'); if (!el) return; const m = el.dataset.m;
+  if (m === 'jamur') { $('#info').textContent = '🍄 Jamur adalah pengurai. Ia menguraikan makhluk yang sudah mati menjadi zat yang menyuburkan tanah sawah.'; return; }
+  if (!rantai.length) {
+    if (m !== 'padi') { $('#info').textContent = `Rantai makanan dimulai dari tumbuhan yang membuat makanannya sendiri (produsen). ${EMO[m]} tidak membuat makanan sendiri.`; return; }
+    rantai = ['padi']; tampil(); $('#info').textContent = 'Padi adalah produsen. Siapa yang memakan padi?'; return;
+  }
+  const akhir = rantai[rantai.length - 1];
+  if ((MAKAN[m] || []).includes(akhir)) {
+    rantai.push(m); tampil();
+    $('#info').textContent = m === 'elang' ? '🎉 Elang adalah puncak rantai makanan. Rantaimu lengkap! Coba buat rantai lain.' : `Benar, ${m} memakan ${akhir}. Siapa yang memakan ${m}?`;
+  } else $('#info').textContent = `Hmm, ${m} tidak memakan ${akhir}. Coba hewan lain.`;
+});
+$('#hapus').onclick = () => { rantai = []; tampil(); document.querySelectorAll('.mh').forEach((x) => x.classList.remove('habis')); $('#info').textContent = 'Mulai lagi dari padi 🌾.'; };
+$('#punah').onclick = () => {
+  document.querySelectorAll('[data-m="ular"]').forEach((x) => x.classList.add('habis'));
+  const tk = document.querySelector('[data-m="tikus"]');
+  for (let i = 0; i < 4; i++) { const c = tk.cloneNode(true); c.style.left = 10 + Math.random() * 70 + '%'; c.style.top = 55 + Math.random() * 25 + '%'; $('#stage').appendChild(c); }
+  document.querySelectorAll('[data-m="padi"]').forEach((x) => x.classList.add('habis'));
+  $('#info').textContent = 'Tanpa ular, tikus tidak ada yang memangsa. Tikus berkembang biak sangat banyak dan menghabiskan padi! Petani gagal panen.';
+};
+</script></body></html>

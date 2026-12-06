@@ -10,7 +10,7 @@ const db = require('./db');
 const { JENIS_KOMPONEN, isiBawaan } = require('./html');
 
 const SEED_MEDIA = path.join(__dirname, '..', 'seed', 'media');
-const MATERI_VERSI = '7';
+const MATERI_VERSI = '8';
 const { MATERI } = require('./materi-lengkap');
 const { BAB_KELAS3 } = require('./materi-kelas3');
 
@@ -129,13 +129,13 @@ function mediaV3() {
     return ada ? ada.id : tambahMedia(file, judul, jenis, mime);
   };
   return {
-    detak: pakai('detak-jantung.svg', 'Jantung berdebar setelah berlari', 'gambar', 'image/svg+xml'),
-    peredaran: pakai('peredaran-darah.svg', 'Diagram peredaran darah kecil dan besar', 'gambar', 'image/svg+xml'),
+    detak: pakai('detak-jantung.html', 'Jantung berdebar setelah berlari', 'animasi', 'text/html'),
+    peredaran: pakai('peredaran-darah-diagram.html', 'Diagram peredaran darah kecil dan besar', 'animasi', 'text/html'),
     animPeredaran: pakai('peredaran-darah.html', 'Animasi peredaran darah manusia', 'animasi', 'text/html'),
-    desember: pakai('desember-dua-tempat.svg', 'Desember di Jepang dan di Indonesia', 'gambar', 'image/svg+xml'),
+    desember: pakai('desember-dua-tempat.html', 'Desember di Jepang dan di Indonesia', 'animasi', 'text/html'),
     animRevolusi: pakai('revolusi-bumi.html', 'Simulasi revolusi Bumi dan musim', 'animasi', 'text/html'),
-    revolusi: pakai('revolusi-musim.svg', 'Diagram revolusi Bumi dan empat musim', 'gambar', 'image/svg+xml'),
-    muson: pakai('angin-muson.svg', 'Angin muson barat dan timur di Indonesia', 'gambar', 'image/svg+xml'),
+    revolusi: pakai('revolusi-musim.html', 'Diagram revolusi Bumi dan empat musim', 'animasi', 'text/html'),
+    muson: pakai('angin-muson.html', 'Angin muson barat dan timur di Indonesia', 'animasi', 'text/html'),
   };
 }
 
@@ -439,15 +439,15 @@ function seedIfEmpty() {
   if (db.get('SELECT COUNT(*) AS n FROM bab').n || process.env.LMS_TANPA_CONTOH) { perbaruiMateri(); return; }
   db.tx(() => {
     const m = {
-      gelas: tambahMedia('gelas-es-teh.svg', 'Gelas es teh berembun', 'gambar', 'image/svg+xml'),
-      tigaWujud: tambahMedia('tiga-wujud.svg', 'Tiga wujud zat (partikel)', 'gambar', 'image/svg+xml'),
-      siklus: tambahMedia('siklus-wujud.svg', 'Diagram perubahan wujud', 'gambar', 'image/svg+xml'),
+      gelas: tambahMedia('gelas-es-teh.html', 'Gelas es teh berembun', 'animasi', 'text/html'),
+      tigaWujud: tambahMedia('tiga-wujud.html', 'Tiga wujud zat (partikel)', 'animasi', 'text/html'),
+      siklus: tambahMedia('siklus-wujud.html', 'Diagram perubahan wujud', 'animasi', 'text/html'),
       animWujud: tambahMedia('perubahan-wujud.html', 'Simulasi perubahan wujud air', 'animasi', 'text/html'),
-      sawah: tambahMedia('sawah.svg', 'Ilustrasi ekosistem sawah', 'gambar', 'image/svg+xml'),
-      peran: tambahMedia('peran-ekosistem.svg', 'Diagram produsen, konsumen, pengurai', 'gambar', 'image/svg+xml'),
+      sawah: tambahMedia('sawah.html', 'Ilustrasi ekosistem sawah', 'animasi', 'text/html'),
+      peran: tambahMedia('peran-ekosistem.html', 'Diagram produsen, konsumen, pengurai', 'animasi', 'text/html'),
       animRantai: tambahMedia('rantai-makanan.html', 'Animasi rantai makanan di sawah', 'animasi', 'text/html'),
-      terbit: tambahMedia('matahari-terbit.svg', 'Matahari terbit di timur', 'gambar', 'image/svg+xml'),
-      siangMalam: tambahMedia('siang-malam.svg', 'Diagram siang dan malam', 'gambar', 'image/svg+xml'),
+      terbit: tambahMedia('matahari-terbit.html', 'Matahari terbit di timur', 'animasi', 'text/html'),
+      siangMalam: tambahMedia('siang-malam.html', 'Diagram siang dan malam', 'animasi', 'text/html'),
       animRotasi: tambahMedia('rotasi-bumi.html', 'Simulasi rotasi Bumi', 'animasi', 'text/html'),
     };
     Object.assign(m, mediaV3());
@@ -547,34 +547,34 @@ function pasangMediaInteraktif(log, hanyaKelas) {
   }
 }
 
-// Versi 6: ilustrasi beranimasi untuk layar Pemantik yang masih berupa teks saja.
+// Versi 6: media pemantik (sejak versi 8 berupa permainan interaktif HTML5) untuk layar Pemantik yang masih berupa teks saja.
 // Dipasang hanya pada layar Pemantik yang belum diberi media (pilihan guru tidak ditimpa).
 const PEMANTIK = [
-  [3, 'Ciri-ciri Makhluk Hidup', 'pemantik-robot-mainan.svg', 'Pemantik: robot mainan bisa berjalan'],
-  [3, 'Bagian Tubuh Tumbuhan dan Fungsinya', 'pemantik-tanaman-layu.svg', 'Pemantik: tanaman yang layu'],
-  [3, 'Bagian Tubuh Hewan dan Fungsinya', 'pemantik-bebek-ayam.svg', 'Pemantik: bebek berenang, ayam tidak'],
-  [3, 'Sifat Benda dan Bahan Penyusunnya', 'pemantik-payung-kertas.svg', 'Pemantik: payung dari kertas?'],
-  [3, 'Cuaca dan Pengaruhnya bagi Kehidupan', 'pemantik-jemuran-hujan.svg', 'Pemantik: jemuran dan langit mendung'],
-  [4, 'Bentuk dan Fungsi Pancaindra', 'pemantik-kotak-misteri.svg', 'Pemantik: kotak misteri'],
-  [4, 'Siklus Hidup Hewan', 'pemantik-ulat-kupu.svg', 'Pemantik: dari ulat menjadi kupu-kupu?'],
-  [4, 'Pelestarian Makhluk Hidup', 'pemantik-kunang-kunang.svg', 'Pemantik: kunang-kunang dulu dan sekarang'],
-  [4, 'Sumber dan Bentuk Energi', 'pemantik-tenaga.svg', 'Pemantik: dari mana tenagamu?'],
-  [4, 'Jenis Gaya dan Pengaruhnya', 'pemantik-kelereng.svg', 'Pemantik: kelereng yang disentil'],
-  [4, 'Pelestarian Alam untuk Mengurangi Perubahan Iklim', 'pemantik-bumi-panas.svg', 'Pemantik: Bumi makin panas'],
-  [5, 'Sistem Pernapasan', 'pemantik-tahan-napas.svg', 'Pemantik: berapa lama bisa menahan napas?'],
-  [5, 'Sistem Pencernaan', 'pemantik-nasi.svg', 'Pemantik: ke mana nasi yang kita makan?'],
-  [5, 'Komponen Biotik dan Abiotik', 'pemantik-akuarium.svg', 'Pemantik: akuarium keruh dan lampu mati'],
-  [5, 'Gelombang Bunyi', 'pemantik-telepon-kaleng.svg', 'Pemantik: telepon kaleng'],
-  [5, 'Sifat-sifat Cahaya', 'pemantik-pensil-patah.svg', 'Pemantik: pensil yang tampak patah'],
-  [6, 'Penghematan Energi', 'pemantik-tagihan-listrik.svg', 'Pemantik: tagihan listrik membengkak'],
-  [6, 'Energi Alternatif', 'pemantik-desa-terang.svg', 'Pemantik: desa tanpa listrik PLN'],
-  [6, 'Sistem Tata Surya', 'pemantik-bintang-kejora.svg', 'Pemantik: bintang kejora'],
+  [3, 'Ciri-ciri Makhluk Hidup', 'pemantik-robot-mainan.html', 'Pemantik: robot mainan bisa berjalan'],
+  [3, 'Bagian Tubuh Tumbuhan dan Fungsinya', 'pemantik-tanaman-layu.html', 'Pemantik: tanaman yang layu'],
+  [3, 'Bagian Tubuh Hewan dan Fungsinya', 'pemantik-bebek-ayam.html', 'Pemantik: bebek berenang, ayam tidak'],
+  [3, 'Sifat Benda dan Bahan Penyusunnya', 'pemantik-payung-kertas.html', 'Pemantik: payung dari kertas?'],
+  [3, 'Cuaca dan Pengaruhnya bagi Kehidupan', 'pemantik-jemuran-hujan.html', 'Pemantik: jemuran dan langit mendung'],
+  [4, 'Bentuk dan Fungsi Pancaindra', 'pemantik-kotak-misteri.html', 'Pemantik: kotak misteri'],
+  [4, 'Siklus Hidup Hewan', 'pemantik-ulat-kupu.html', 'Pemantik: dari ulat menjadi kupu-kupu?'],
+  [4, 'Pelestarian Makhluk Hidup', 'pemantik-kunang-kunang.html', 'Pemantik: kunang-kunang dulu dan sekarang'],
+  [4, 'Sumber dan Bentuk Energi', 'pemantik-tenaga.html', 'Pemantik: dari mana tenagamu?'],
+  [4, 'Jenis Gaya dan Pengaruhnya', 'pemantik-kelereng.html', 'Pemantik: kelereng yang disentil'],
+  [4, 'Pelestarian Alam untuk Mengurangi Perubahan Iklim', 'pemantik-bumi-panas.html', 'Pemantik: Bumi makin panas'],
+  [5, 'Sistem Pernapasan', 'pemantik-tahan-napas.html', 'Pemantik: berapa lama bisa menahan napas?'],
+  [5, 'Sistem Pencernaan', 'pemantik-nasi.html', 'Pemantik: ke mana nasi yang kita makan?'],
+  [5, 'Komponen Biotik dan Abiotik', 'pemantik-akuarium.html', 'Pemantik: akuarium keruh dan lampu mati'],
+  [5, 'Gelombang Bunyi', 'pemantik-telepon-kaleng.html', 'Pemantik: telepon kaleng'],
+  [5, 'Sifat-sifat Cahaya', 'pemantik-pensil-patah.html', 'Pemantik: pensil yang tampak patah'],
+  [6, 'Penghematan Energi', 'pemantik-tagihan-listrik.html', 'Pemantik: tagihan listrik membengkak'],
+  [6, 'Energi Alternatif', 'pemantik-desa-terang.html', 'Pemantik: desa tanpa listrik PLN'],
+  [6, 'Sistem Tata Surya', 'pemantik-bintang-kejora.html', 'Pemantik: bintang kejora'],
 ];
 function pasangPemantik(log, hanyaKelas) {
   for (const [kelas, judulSub, file, judulMedia] of PEMANTIK) {
     if (hanyaKelas && kelas !== hanyaKelas) continue;
     const ada = db.get('SELECT id FROM media WHERE file = ?', `contoh-${file}`);
-    const mediaId = ada ? ada.id : tambahMedia(file, judulMedia, 'gambar', 'image/svg+xml');
+    const mediaId = ada ? ada.id : tambahMedia(file, judulMedia, 'animasi', 'text/html');
     const s = db.get(`SELECT s.id FROM subbab s JOIN bab b ON b.id = s.bab_id WHERE b.kelas_id = ? AND s.judul = ?`, kelas, judulSub);
     if (!s) continue;
     const k = db.get(`SELECT id FROM komponen WHERE subbab_id = ? AND jenis = 'pemantik' AND media_id IS NULL ORDER BY urutan LIMIT 1`, s.id);
@@ -599,11 +599,12 @@ function perbaruiMateri() {
     if (versi < 5) isiMateriLengkap(log);
     if (versi < 6) pasangPemantik(log);
     if (versi < 7) perbaruiKeV7(log);
+    if (versi < 8) perbaruiKeV8(log);
     segarkanMediaContoh(log);
     db.setSetting('materi_versi', MATERI_VERSI);
   });
   const hit = (k) => log.filter((x) => x === k).length;
-  console.log(`  Materi bawaan diperbarui ke versi ${MATERI_VERSI} (CP 046/2025): ${hit('tujuan')} tujuan, ${hit('refleksi')} layar Refleksi, ${hit('peredaran darah') + hit('isi lengkap')} subbab baru/diisi, ${hit('materi lengkap')} subbab kerangka diisi lengkap, ${hit('media')} media interaktif baru (${hit('dipasang')} dipasang), ${hit('pemantik')} ilustrasi pemantik dipasang, ${hit('kelas 3')} materi kelas 3 ditambahkan, ${hit('media disegarkan')} berkas media contoh diperbarui.`);
+  console.log(`  Materi bawaan diperbarui ke versi ${MATERI_VERSI} (CP 046/2025): ${hit('tujuan')} tujuan, ${hit('refleksi')} layar Refleksi, ${hit('peredaran darah') + hit('isi lengkap')} subbab baru/diisi, ${hit('materi lengkap')} subbab kerangka diisi lengkap, ${hit('media')} media interaktif baru (${hit('dipasang')} dipasang), ${hit('pemantik')} ilustrasi pemantik dipasang, ${hit('kelas 3')} materi kelas 3 ditambahkan, ${hit('interaktif')} gambar diganti media interaktif, ${hit('media disegarkan')} berkas media contoh diperbarui.`);
 }
 
 // Versi 7: materi Kelas 3 (Fase B) beserta media interaktif dan ilustrasi pemantiknya,
@@ -617,6 +618,28 @@ function perbaruiKeV7(log) {
     log.push('kelas 3');
   }
   db.run(`UPDATE settings SET value = 'SDN Nyalindung 3' WHERE key = 'nama_sekolah' AND value = 'SDN Cipinang II'`);
+}
+
+// Versi 8: gambar/ilustrasi bawaan (SVG) diganti media interaktif HTML5 yang bisa dimainkan siswa.
+// Baris media yang sama diperbarui (id tetap), jadi layar yang memakainya ikut berganti;
+// judul, sumber, dan lisensi yang sudah diubah guru tidak disentuh.
+const GANTI_INTERAKTIF = {
+  'peredaran-darah.svg': 'peredaran-darah-diagram.html',
+  ...Object.fromEntries(['detak-jantung', 'desember-dua-tempat', 'revolusi-musim', 'angin-muson', 'gelas-es-teh', 'tiga-wujud',
+    'siklus-wujud', 'sawah', 'peran-ekosistem', 'matahari-terbit', 'siang-malam'].map((f) => [`${f}.svg`, `${f}.html`])),
+  ...Object.fromEntries(PEMANTIK.map(([, , f]) => [f.replace(/\.html$/, '.svg'), f])),
+};
+function perbaruiKeV8(log) {
+  for (const [lama, baru] of Object.entries(GANTI_INTERAKTIF)) {
+    const m = db.get('SELECT id FROM media WHERE file = ?', `contoh-${lama}`);
+    const src = path.join(SEED_MEDIA, baru);
+    if (!m || !fs.existsSync(src) || db.get('SELECT id FROM media WHERE file = ?', `contoh-${baru}`)) continue;
+    fs.copyFileSync(src, path.join(db.MEDIA_DIR, `contoh-${baru}`));
+    db.run(`UPDATE media SET file = ?, nama_asli = ?, jenis = 'animasi', mime = 'text/html', ukuran = ? WHERE id = ?`,
+      `contoh-${baru}`, baru, fs.statSync(src).size, m.id);
+    try { fs.unlinkSync(path.join(db.MEDIA_DIR, `contoh-${lama}`)); } catch { /* sudah tidak ada */ }
+    log.push('interaktif');
+  }
 }
 
 // Versi 3: isi lengkap Sistem Peredaran Darah (kelas 5) dan Revolusi Bumi dan Musim (kelas 6),

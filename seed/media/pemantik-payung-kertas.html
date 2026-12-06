@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payung dari kertas?</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#fff7ed;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#c2410c}
+  .stage{flex:1;min-height:0;position:relative;border:3px solid #fed7aa;border-radius:20px;overflow:hidden;background:linear-gradient(#cbd5e1,#e2e8f0)}
+  canvas{width:100%;height:100%;display:block}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #fdba74;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}button.on{background:#ea580c;color:#fff;border-color:#ea580c}
+  .hujan{background:#2563eb;color:#fff;border-color:#2563eb}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+  .catat{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:clamp(12px,1.6vw,14px)}
+  .catat span{background:#fff;border-radius:99px;padding:3px 9px;border:1px solid #fed7aa}
+</style></head>
+<body><div class="app">
+  <h1>Pilih bahan payung, lalu turunkan hujan!</h1>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="bar" id="bahan">
+    <button data-b="koran" class="on">📰 Kertas koran</button>
+    <button data-b="plastik">🛍️ Plastik</button>
+    <button data-b="kain">🧣 Kain katun</button>
+    <button data-b="parasut">☂️ Kain parasut</button>
+    <button data-b="pisang">🍃 Daun pisang</button>
+    <button id="hujan" class="hujan">🌧️ Hujan!</button>
+  </div>
+  <div class="info" id="info">Tebak dulu: bahan mana yang membuat Budi tetap kering?</div>
+  <div class="catat" id="catat"></div>
+</div>
+<script>
+const B = {
+  koran: { warna: '#e5e7eb', tembus: .9, rusak: true, nama: 'Kertas koran', ket: 'Kertas menyerap air, menjadi lembek, lalu sobek. Budi basah kuyup!' },
+  plastik: { warna: '#f472b6', tembus: 0, nama: 'Plastik', ket: 'Plastik tidak menyerap air (kedap air). Budi tetap kering!' },
+  kain: { warna: '#a78bfa', tembus: .5, nama: 'Kain katun', ket: 'Kain katun menyerap air, lama-lama air menetes. Budi agak basah.' },
+  parasut: { warna: '#22c55e', tembus: 0, nama: 'Kain parasut', ket: 'Kain parasut dilapisi agar kedap air. Budi tetap kering!' },
+  pisang: { warna: '#4d7c0f', tembus: .05, nama: 'Daun pisang', ket: 'Daun pisang berlapis lilin alami, air meluncur ke bawah. Cukup kering!' },
+};
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let bahan = 'koran', hujan = false, waktu = 0, basah = 0, rusak = 0, tetes = [];
+const dicoba = new Set();
+function ukur() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+addEventListener('resize', ukur); ukur();
+document.getElementById('bahan').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-b]'); if (!b || hujan) return;
+  bahan = b.dataset.b; basah = 0; rusak = 0;
+  document.querySelectorAll('[data-b]').forEach((x) => x.classList.toggle('on', x === b));
+  document.getElementById('info').textContent = `Payung dari ${B[bahan].nama.toLowerCase()}. Apa yang akan terjadi saat hujan?`;
+});
+document.getElementById('hujan').onclick = () => {
+  if (hujan) return; hujan = true; waktu = 0; basah = 0; rusak = 0;
+  document.getElementById('info').textContent = 'Hujan turun...';
+};
+function loop() {
+  const W = cv.width, H = cv.height, s = Math.min(W / 400, H / 260);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  ctx.setTransform(s, 0, 0, s, (W - 400 * s) / 2, (H - 260 * s) / 2);
+  ctx.fillStyle = '#a3a3a3'; ctx.fillRect(-500, 235, 1400, 40);
+  const m = B[bahan];
+  if (hujan) {
+    waktu++;
+    for (let i = 0; i < 6; i++) tetes.push({ x: Math.random() * 520 - 60, y: -10, v: 6 + Math.random() * 3 });
+    if (m.rusak) rusak = Math.min(1, rusak + .006);
+    if (waktu > 360) {
+      hujan = false; dicoba.add(bahan);
+      document.getElementById('info').textContent = m.ket + (dicoba.size < 5 ? ' Coba bahan lain!' : ' Jadi, bahan apa yang cocok untuk payung?');
+      document.getElementById('catat').innerHTML = [...dicoba].map((k) => `<span>${B[k].nama}: ${B[k].tembus > .3 ? '💧 basah' : '✅ kering'}</span>`).join('');
+    }
+  }
+  // payung
+  const cx = 200, top = 70, lebar = 85;
+  ctx.fillStyle = m.warna; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx - lebar, top + 45 + rusak * 30);
+  ctx.quadraticCurveTo(cx, top - 25 + rusak * 50, cx + lebar, top + 45 + rusak * 30);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (rusak > .5) { ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(cx - 20, top + 30 + rusak * 30, 14 * rusak, 0, 7); ctx.arc(cx + 28, top + 34 + rusak * 30, 10 * rusak, 0, 7); ctx.fill(); }
+  ctx.beginPath(); ctx.moveTo(cx, top + 5); ctx.lineTo(cx, top + 120); ctx.stroke();
+  // Budi
+  ctx.font = '64px "Segoe UI Emoji",sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('🧒', cx + 4, 225);
+  // tetes
+  ctx.fillStyle = '#2563eb';
+  tetes = tetes.filter((t) => {
+    t.y += t.v;
+    const diAtas = Math.abs(t.x - cx) < lebar && t.y > top + 20 && t.y < top + 40;
+    if (diAtas && Math.random() > Math.max(m.tembus, rusak)) { return false; }
+    if (Math.abs(t.x - cx) < 30 && t.y > 170 && t.y < 230) basah = Math.min(1, basah + .01);
+    ctx.fillRect(t.x, t.y, 2, 9);
+    return t.y < 240;
+  });
+  // meter basah
+  ctx.fillStyle = '#fff'; ctx.fillRect(10, 10, 120, 18); ctx.fillStyle = '#2563eb'; ctx.fillRect(10, 10, 120 * basah, 18);
+  ctx.strokeStyle = '#334155'; ctx.strokeRect(10, 10, 120, 18);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Basahnya Budi', 14, 42);
+  requestAnimationFrame(loop);
+}
+loop();
+</script></body></html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagram revolusi Bumi dan empat musim</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#0f172a;color:#f8fafc}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#c4b5fd}
+  .stage{flex:1;min-height:0;border:3px solid #334155;border-radius:20px;overflow:hidden;touch-action:none}
+  canvas{width:100%;height:100%;display:block;cursor:grab}
+  .bulan{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+  .bulan button{font:inherit;font-weight:800;border:2px solid #475569;border-radius:10px;padding:5px 8px;cursor:pointer;background:#1e293b;color:#f8fafc;font-size:clamp(11px,1.5vw,13px)}
+  .bulan button.on{background:#7c3aed;border-color:#a78bfa}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#1e293b;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Seret Bumi mengelilingi Matahari (atau pilih bulan)</h1>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="bulan" id="bulan"></div>
+  <div class="info" id="info"></div>
+</div>
+<script>
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let sudut = 0, seret = false; // sudut 0 = Juni (Bumi di kanan), berlawanan jarum jam
+const $ = (s) => document.querySelector(s);
+$('#bulan').innerHTML = BLN.map((b, i) => `<button data-i="${i}">${b}</button>`).join('');
+function ukur() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+addEventListener('resize', ukur); ukur();
+const bulanKe = () => ((Math.round(-sudut / (2 * Math.PI) * 12) + 5) % 12 + 12) % 12; // 5 = Juni
+$('#bulan').onclick = (e) => { const b = e.target.closest('button'); if (b) sudut = -(+b.dataset.i - 5) / 12 * 2 * Math.PI; };
+function pusat() { const s = Math.min(cv.width / 400, cv.height / 240); return { s, ox: (cv.width - 400 * s) / 2, oy: (cv.height - 240 * s) / 2 }; }
+cv.addEventListener('pointerdown', (e) => { seret = true; cv.setPointerCapture(e.pointerId); arah(e); });
+cv.addEventListener('pointermove', (e) => { if (seret) arah(e); });
+cv.addEventListener('pointerup', () => seret = false);
+function arah(e) { const r = cv.getBoundingClientRect(), { s, ox, oy } = pusat(); const x = ((e.clientX - r.left) * devicePixelRatio - ox) / s - 200, y = ((e.clientY - r.top) * devicePixelRatio - oy) / s - 120; sudut = Math.atan2(y / .45, x); }
+function musim(b) {
+  if (b >= 5 && b <= 7) return ['Utara: ☀️ musim panas', 'Selatan: ❄️ musim dingin', 'Belahan utara condong ke Matahari, menerima sinar lebih tegak dan siang lebih panjang.'];
+  if (b === 11 || b <= 1) return ['Utara: ❄️ musim dingin', 'Selatan: ☀️ musim panas', 'Belahan selatan condong ke Matahari. Di Jepang turun salju, di Australia musim panas.'];
+  if (b >= 2 && b <= 4) return ['Utara: 🌸 musim semi', 'Selatan: 🍂 musim gugur', 'Matahari mendekati garis khatulistiwa. Siang dan malam hampir sama panjang.'];
+  return ['Utara: 🍂 musim gugur', 'Selatan: 🌸 musim semi', 'Matahari kembali mendekati khatulistiwa.'];
+}
+function loop() {
+  const { s, ox, oy } = pusat(), W = cv.width, H = cv.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, W, H); ctx.setTransform(s, 0, 0, s, ox, oy);
+  ctx.strokeStyle = '#334155'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.ellipse(200, 120, 150, 67, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#facc15'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 25; ctx.beginPath(); ctx.arc(200, 120, 24, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  const ex = 200 + Math.cos(sudut) * 150, ey = 120 + Math.sin(sudut) * 67, R = 20, tilt = -23.5 * Math.PI / 180;
+  // Bumi: sisi menghadap Matahari terang
+  const toSun = Math.atan2(120 - ey, 200 - ex);
+  ctx.fillStyle = '#1e3a8a'; ctx.beginPath(); ctx.arc(ex, ey, R, 0, 7); ctx.fill();
+  ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(ex, ey, R, toSun - Math.PI / 2, toSun + Math.PI / 2); ctx.fill();
+  ctx.save(); ctx.translate(ex, ey); ctx.rotate(tilt);
+  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-R, 0); ctx.lineTo(R, 0); ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -R - 10); ctx.lineTo(0, R + 10); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('U', 0, -R - 13);
+  ctx.restore();
+  const b = bulanKe(), [u, sl, k] = musim(b);
+  document.querySelectorAll('#bulan button').forEach((x) => x.classList.toggle('on', +x.dataset.i === b));
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(u, 8, 18); ctx.fillText(sl, 8, 36);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif'; ctx.fillText('Poros miring ± 23,5°,', 392, 14); ctx.fillText('arahnya tetap', 392, 27);
+  ctx.textAlign = 'left'; ctx.fillText('Indonesia (dekat khatulistiwa): hanya musim hujan & kemarau', 8, 232);
+  $('#info').textContent = `${BLN[b]}: ${k}`;
+  requestAnimationFrame(loop);
+}
+loop();
+</script></body></html>

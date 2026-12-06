@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angin muson barat dan timur di Indonesia</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#eff6ff;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#1d4ed8}
+  .stage{flex:1;min-height:0;border:3px solid #bfdbfe;border-radius:20px;overflow:hidden}
+  canvas{width:100%;height:100%;display:block}
+  .row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(12px,1.8vw,16px)}
+  input[type=range]{flex:1;accent-color:#2563eb;height:28px}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Geser bulannya: dari mana angin bertiup ke Indonesia?</h1>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="row"><span id="nb" style="min-width:5.5em"></span><input type="range" id="b" min="0" max="11" value="0"></div>
+  <div class="info" id="info"></div>
+</div>
+<script>
+const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = (s) => document.querySelector(s);
+function ukur() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+addEventListener('resize', ukur); ukur();
+const P = []; for (let i = 0; i < 40; i++) P.push({ t: Math.random(), o: Math.random() * 2 - 1 });
+const barat = () => { const i = +$('#b').value; return i >= 9 || i <= 2; };
+function tampil() {
+  const i = +$('#b').value; $('#nb').textContent = BLN[i];
+  $('#info').textContent = barat()
+    ? `${BLN[i]}: angin MUSON BARAT bertiup dari Benua Asia, melewati laut dan samudra yang luas. Angin membawa banyak uap air → MUSIM HUJAN 🌧️`
+    : `${BLN[i]}: angin MUSON TIMUR bertiup dari Benua Australia yang kering dan hanya melewati laut sempit. Sedikit uap air → MUSIM KEMARAU ☀️`;
+}
+$('#b').oninput = tampil; tampil();
+function pulau(pts) { ctx.beginPath(); pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y)); ctx.closePath(); ctx.fill(); }
+function loop(t) {
+  const W = cv.width, H = cv.height, s = Math.min(W / 400, H / 240);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#7dd3fc'; ctx.fillRect(0, 0, W, H); ctx.setTransform(s, 0, 0, s, (W - 400 * s) / 2, (H - 240 * s) / 2);
+  const b = barat();
+  ctx.fillStyle = '#a3a3a3'; ctx.fillRect(-300, 0, 1000, 0);
+  ctx.fillStyle = b ? '#86efac' : '#fcd34d';
+  pulau([[0, 0], [260, 0], [240, 40], [180, 55], [120, 50], [60, 70], [0, 60]]); // Asia
+  ctx.fillStyle = b ? '#fcd34d' : '#fdba74';
+  pulau([[200, 190], [260, 175], [330, 185], [360, 220], [340, 240], [210, 240]]); // Australia
+  ctx.fillStyle = '#16a34a';
+  [[[80, 110], [120, 130], [110, 140], [70, 120]], [[130, 145], [200, 150], [200, 158], [130, 153]], [[150, 105], [190, 100], [185, 130], [155, 128]], [[205, 110], [225, 105], [222, 135], [210, 130]], [[260, 120], [320, 125], [320, 145], [265, 140]]].forEach(pulau);
+  ctx.strokeStyle = 'rgba(220,38,38,.6)'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(-50, 118); ctx.lineTo(450, 118); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('BENUA ASIA', 20, 25); ctx.fillText('BENUA AUSTRALIA', 240, 230); ctx.fillText('INDONESIA', 150, 175); ctx.font = '10px sans-serif'; ctx.fillText('khatulistiwa', 335, 114);
+  ctx.fillText(b ? 'Asia: musim dingin' : 'Asia: musim panas', 20, 40); ctx.fillText(b ? 'Australia: musim panas' : 'Australia: musim dingin', 240, 215);
+  // aliran angin
+  P.forEach((p) => {
+    p.t += .004; if (p.t > 1) p.t = 0;
+    const [x0, y0, x1, y1] = b ? [120, 45, 230, 150] : [290, 200, 150, 115];
+    const x = x0 + (x1 - x0) * p.t + p.o * 40, y = y0 + (y1 - y0) * p.t + Math.sin(p.t * 6 + p.o) * 6;
+    const a = Math.sin(p.t * Math.PI);
+    if (b) { ctx.globalAlpha = a; ctx.font = '12px "Segoe UI Emoji"'; ctx.fillText(p.o > .3 ? '☁️' : '💧', x, y); }
+    ctx.globalAlpha = a; ctx.strokeStyle = b ? '#1d4ed8' : '#b45309'; ctx.lineWidth = 2;
+    const ang = Math.atan2(y1 - y0, x1 - x0); ctx.beginPath(); ctx.moveTo(x - Math.cos(ang) * 10, y - Math.sin(ang) * 10); ctx.lineTo(x, y); ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+  if (b) { ctx.font = '22px "Segoe UI Emoji"'; ctx.fillText('🌧️', 160, 98); ctx.fillText('🌧️', 270, 112); } else { ctx.font = '22px "Segoe UI Emoji"'; ctx.fillText('☀️', 165, 98); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script></body></html>

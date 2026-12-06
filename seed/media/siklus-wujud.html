@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagram perubahan wujud</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#f0fdf4;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#15803d}
+  .stage{flex:1;min-height:0;background:#fff;border:3px solid #bbf7d0;border-radius:20px;overflow:hidden}
+  svg{width:100%;height:100%;display:block}
+  .node{cursor:pointer}.node circle{transition:stroke-width .3s,fill .3s}
+  .node.aktif circle{stroke-width:7;fill:#fef9c3}
+  .panah{cursor:pointer}.panah path{transition:stroke .3s,stroke-width .3s}
+  .panah:hover path,.panah.on path{stroke:#ea580c;stroke-width:6}
+  .panah text{font-weight:800;font-size:13px}
+  .info{min-height:3.2em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+  .skor{text-align:center;font-weight:800;color:#15803d;font-size:clamp(12px,1.7vw,15px)}
+</style></head>
+<body><div class="app">
+  <h1>Ketuk panah untuk mengubah wujud air (🔥 dipanaskan, ❄️ didinginkan)</h1>
+  <div class="stage"><svg viewBox="0 0 420 270">
+    <defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+    <g class="panah" data-p="mencair"><path d="M95 200 Q150 230 200 215" stroke="#475569" stroke-width="3" fill="none" marker-end="url(#m)"/><text x="120" y="245">mencair 🔥</text></g>
+    <g class="panah" data-p="membeku"><path d="M200 185 Q150 165 110 180" stroke="#475569" stroke-width="3" fill="none" marker-end="url(#m)"/><text x="120" y="160">membeku ❄️</text></g>
+    <g class="panah" data-p="menguap"><path d="M260 190 Q320 160 320 105" stroke="#475569" stroke-width="3" fill="none" marker-end="url(#m)"/><text x="315" y="160">menguap 🔥</text></g>
+    <g class="panah" data-p="mengembun"><path d="M290 80 Q250 110 245 170" stroke="#475569" stroke-width="3" fill="none" marker-end="url(#m)"/><text x="170" y="120">mengembun ❄️</text></g>
+    <g class="node" data-w="padat"><circle cx="70" cy="195" r="36" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/><text x="70" y="192" font-size="26" text-anchor="middle">🧊</text><text x="70" y="216" font-size="12" text-anchor="middle" font-weight="800">PADAT</text></g>
+    <g class="node" data-w="cair"><circle cx="235" cy="205" r="36" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><text x="235" y="202" font-size="26" text-anchor="middle">💧</text><text x="235" y="226" font-size="12" text-anchor="middle" font-weight="800">CAIR</text></g>
+    <g class="node" data-w="gas"><circle cx="320" cy="65" r="36" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/><text x="320" y="62" font-size="26" text-anchor="middle">♨️</text><text x="320" y="86" font-size="12" text-anchor="middle" font-weight="800">GAS</text></g>
+  </svg></div>
+  <div class="skor" id="skor">Proses ditemukan: 0/4</div>
+  <div class="info" id="info">Sekarang air berwujud <b>padat</b> (es). Ketuk panah yang keluar dari wujud yang sedang menyala.</div>
+</div>
+<script>
+const PROSES = {
+  mencair: ['padat', 'cair', 'Es dipanaskan → mencair menjadi air. Contoh: es batu di gelas mencair.'],
+  membeku: ['cair', 'padat', 'Air didinginkan → membeku menjadi es. Contoh: air di freezer.'],
+  menguap: ['cair', 'gas', 'Air dipanaskan → menguap menjadi uap air. Contoh: jemuran kering, air mendidih.'],
+  mengembun: ['gas', 'cair', 'Uap air didinginkan → mengembun menjadi titik air. Contoh: embun di rumput, gelas es berembun.'],
+};
+let kini = 'padat'; const ketemu = new Set();
+function nyala() { document.querySelectorAll('.node').forEach((n) => n.classList.toggle('aktif', n.dataset.w === kini)); }
+document.querySelectorAll('.panah').forEach((p) => p.addEventListener('click', () => {
+  const [dari, ke, ket] = PROSES[p.dataset.p];
+  const info = document.getElementById('info');
+  if (dari !== kini) { info.innerHTML = `Panah <b>${p.dataset.p}</b> berangkat dari wujud <b>${dari}</b>, padahal sekarang air berwujud <b>${kini}</b>. Pilih panah lain!`; return; }
+  kini = ke; ketemu.add(p.dataset.p); nyala();
+  document.querySelectorAll('.panah').forEach((x) => x.classList.toggle('on', x === p));
+  info.innerHTML = `<b>${p.dataset.p[0].toUpperCase() + p.dataset.p.slice(1)}:</b> ${ket}`;
+  document.getElementById('skor').textContent = `Proses ditemukan: ${ketemu.size}/4` + (ketemu.size === 4 ? ' 🎉 Lengkap!' : '');
+}));
+document.querySelectorAll('.node').forEach((n) => n.addEventListener('click', () => { kini = n.dataset.w; nyala(); document.getElementById('info').innerHTML = `Mulai dari wujud <b>${kini}</b>. Ketuk panah yang keluar darinya.`; }));
+nyala();
+</script></body></html>

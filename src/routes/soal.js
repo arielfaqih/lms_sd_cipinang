@@ -5,7 +5,7 @@ const { kirimPdf } = require('../pdf');
 const db = require('../db');
 const ai = require('../ai');
 const net = require('../net');
-const { html, raw, page, icon, esc, JENIS_SOAL, KESULITAN } = require('../html');
+const { aset, html, raw, page, icon, esc, JENIS_SOAL, KESULITAN } = require('../html');
 
 const r = express.Router();
 const toInt = (v) => parseInt(v, 10) || 0;
@@ -449,7 +449,7 @@ r.get('/soal/tayang', (req, res) => {
     </footer>
     <canvas class="qz-confetti" id="qzConfetti" aria-hidden="true"></canvas>
   </div>
-  <script src="/static/js/kuis.js?v=1"></script>`;
+  <script src="${aset('js/kuis.js')}"></script>`;
   res.send(page({ title: 'Kuis · ' + judul, user: req.user, body, bodyClass: 'is-presenter is-kuis' }));
 });
 

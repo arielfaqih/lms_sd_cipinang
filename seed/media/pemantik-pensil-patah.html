@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pensil yang patah</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#eff6ff;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#1d4ed8}
+  .stage{flex:1;min-height:0;border:3px solid #bfdbfe;border-radius:20px;overflow:hidden;background:#fff;touch-action:none}
+  canvas{width:100%;height:100%;display:block;cursor:grab}
+  .row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(12px,1.8vw,16px)}
+  input[type=range]{flex:1;accent-color:#2563eb;height:28px}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #93c5fd;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Seret pensil ke dalam gelas, lalu amati dari samping</h1>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="row">Kemiringan pensil <input type="range" id="miring" min="0" max="45" value="30"></div>
+  <div class="bar"><button id="air" class="on">💧 Gelas berisi air</button><button id="angkat">✋ Angkat pensil keluar</button></div>
+  <div class="info" id="info">Pensil masih di luar gelas. Seret pensil kuning ke dalam gelas!</div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let ada = true, p = { x: 70, y: 40 }, seret = null, diGelas = false, tahu = false;
+function ukur() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+addEventListener('resize', ukur); ukur();
+const V = { w: 400, h: 260 }; let sk = 1, ox = 0, oy = 0;
+const G = { x: 200, y: 80, w: 110, h: 160, air: 130 }; // permukaan air pada y=130
+function ke(e) { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) * devicePixelRatio - ox) / sk, y: ((e.clientY - r.top) * devicePixelRatio - oy) / sk }; }
+cv.addEventListener('pointerdown', (e) => { const q = ke(e); if (Math.abs(q.x - p.x) < 40 && q.y > p.y - 20 && q.y < p.y + 150) { seret = { dx: q.x - p.x, dy: q.y - p.y }; cv.setPointerCapture(e.pointerId); } });
+cv.addEventListener('pointermove', (e) => { if (!seret) return; const q = ke(e); p.x = q.x - seret.dx; p.y = q.y - seret.dy; });
+cv.addEventListener('pointerup', () => {
+  if (!seret) return; seret = null;
+  diGelas = p.x > G.x + 15 && p.x < G.x + G.w - 15 && p.y > 20 && p.y < G.air;
+  if (diGelas) { p.y = Math.min(p.y, 70); p.x = Math.max(G.x + 30, Math.min(G.x + G.w - 30, p.x)); }
+  document.getElementById('info').textContent = !diGelas ? 'Pensil di luar gelas. Tampak lurus, bukan?' : ada ? 'Wah! Pensil tampak patah tepat di permukaan air! Benarkah pensilnya patah? Coba angkat keluar.' : 'Tanpa air, pensil di gelas tampak lurus.';
+});
+document.getElementById('air').onclick = (e) => { ada = !ada; e.target.classList.toggle('on', ada); e.target.textContent = ada ? '💧 Gelas berisi air' : '🫙 Gelas kosong'; if (diGelas) document.getElementById('info').textContent = ada ? 'Ada air: pensil tampak patah lagi.' : 'Air dibuang: pensil tampak lurus! Jadi yang membuatnya tampak patah adalah...?'; };
+document.getElementById('angkat').onclick = () => { diGelas = false; p = { x: 70, y: 40 }; document.getElementById('info').textContent = 'Pensil diangkat: utuh dan lurus! Pensilnya tidak patah. Cahaya berbelok (dibiaskan) saat keluar dari air ke udara, sehingga mata kita tertipu.'; };
+function pensil(x1, y1, x2, y2, warna) {
+  ctx.strokeStyle = warna; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+}
+function loop() {
+  const W = cv.width, H = cv.height; sk = Math.min(W / V.w, H / V.h); ox = (W - V.w * sk) / 2; oy = (H - V.h * sk) / 2;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.setTransform(sk, 0, 0, sk, ox, oy);
+  ctx.fillStyle = '#d6d3d1'; ctx.fillRect(-200, G.y + G.h, 800, 40);
+  if (ada) { ctx.fillStyle = 'rgba(56,189,248,.35)'; ctx.fillRect(G.x, G.air, G.w, G.y + G.h - G.air); ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(G.x, G.air); ctx.lineTo(G.x + G.w, G.air); ctx.stroke(); }
+  const a = +document.getElementById('miring').value * Math.PI / 180, L = 170;
+  const x1 = p.x, y1 = p.y, x2 = x1 + Math.sin(a) * L, y2 = y1 + Math.cos(a) * L;
+  if (diGelas && ada && y2 > G.air) {
+    const t = (G.air - y1) / (y2 - y1), xs = x1 + (x2 - x1) * t;
+    pensil(x1, y1, xs, G.air, '#facc15');
+    const geser = 10 + Math.sin(a) * 18; // bagian dalam air tampak bergeser dan kurang miring
+    const a2 = Math.atan(Math.tan(a) / 1.33);
+    const sisa = L * (1 - t);
+    pensil(xs + geser, G.air, xs + geser + Math.sin(a2) * sisa, G.air + Math.cos(a2) * sisa * .9, '#eab308');
+  } else pensil(x1, y1, x2, y2, '#facc15');
+  ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(x1, y1, 3, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(100,116,139,.8)'; ctx.lineWidth = 3; ctx.strokeRect(G.x, G.y, G.w, G.h);
+  ctx.font = '13px sans-serif'; ctx.fillStyle = '#475569'; ctx.fillText('👁️ dilihat dari samping', 10, 250);
+  requestAnimationFrame(loop);
+}
+loop();
+</script></body></html>

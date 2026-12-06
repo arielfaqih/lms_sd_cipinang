@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tagihan listrik membengkak</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#faf5ff;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#7c3aed}
+  .isi{flex:1;min-height:0;display:flex;gap:8px}
+  .rumah{flex:1.5;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#fff;border:3px solid #e9d5ff;border-radius:20px;padding:8px;overflow:auto}
+  .alat{border:3px solid #e5e7eb;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:#f8fafc;padding:4px;font-size:clamp(11px,1.5vw,14px);font-weight:700;text-align:center;user-select:none;transition:all .2s}
+  .alat span{font-size:clamp(26px,5vw,44px);filter:grayscale(1) opacity(.5);transition:filter .2s}
+  .alat.on{border-color:#facc15;background:#fefce8;box-shadow:0 0 14px #fde047}
+  .alat.on span{filter:none}
+  .alat small{color:#64748b;font-weight:600}
+  .alat.perlu{outline:3px dashed #22c55e;outline-offset:-6px}
+  .meteran{flex:1;min-width:150px;display:flex;flex-direction:column;gap:6px;background:#1e1b4b;color:#fff;border-radius:20px;padding:10px;text-align:center}
+  .jam{font-size:clamp(20px,3.4vw,30px);font-weight:900}
+  .angka{font-family:Consolas,monospace;font-size:clamp(18px,3vw,26px);background:#000;color:#4ade80;border-radius:8px;padding:4px}
+  .rp{font-size:clamp(16px,2.6vw,22px);font-weight:900;color:#fde047}
+  .co2{font-size:clamp(12px,1.6vw,14px);color:#c4b5fd}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #c4b5fd;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Rumah Dimas: nyalakan hanya yang perlu!</h1>
+  <div class="isi">
+    <div class="rumah" id="rumah"></div>
+    <div class="meteran">
+      <div class="jam" id="jam">06.00</div>
+      <div>Meteran listrik</div><div class="angka" id="kwh">0,00 kWh</div>
+      <div>Biaya hari ini</div><div class="rp" id="rp">Rp0</div>
+      <div class="co2" id="co2">Asap pembangkit: 0 g CO₂</div>
+    </div>
+  </div>
+  <div class="bar"><button id="jalan">▶️ Jalankan satu hari</button><button id="ulang">🔁 Ulangi</button></div>
+  <div class="info" id="info">Ketuk alat untuk menyalakan/mematikan. Garis hijau putus-putus = alat itu sedang dibutuhkan. Lalu jalankan harinya.</div>
+</div>
+<script>
+// [nama, emoji, watt, jam dibutuhkan [mulai, selesai]]
+const ALAT = [
+  ['TV', '📺', 100, [18, 21]], ['Penanak nasi', '🍚', 400, [5, 7]], ['Lampu kamar', '💡', 15, [18, 22]],
+  ['Kipas angin', '🌀', 50, [12, 15]], ['Setrika', '🧺', 350, [16, 17]], ['Kulkas', '🧊', 80, [0, 24]],
+];
+const TARIF = 1444.7; // Rp per kWh (perkiraan)
+let on, jam, kwh, boros, timer;
+const $ = (s) => document.querySelector(s);
+function awal() {
+  clearInterval(timer); timer = null; jam = 6; kwh = 0; boros = 0;
+  on = ALAT.map((a, i) => i === 0 || i === 1 || i === 5); // kebiasaan lama: TV & penanak nasi menyala terus
+  tampil(); $('#info').textContent = 'TV dan penanak nasi dibiarkan menyala sejak pagi. Ketuk alat untuk mengatur, lalu jalankan harinya.';
+}
+function perlu(i) { const [a, b] = ALAT[i][3]; return jam >= a && jam < b; }
+function tampil() {
+  $('#rumah').innerHTML = ALAT.map((a, i) => `<div class="alat ${on[i] ? 'on' : ''} ${perlu(i) ? 'perlu' : ''}" data-i="${i}"><span>${a[1]}</span>${a[0]}<small>${a[2]} W</small></div>`).join('');
+  $('#jam').textContent = String(Math.floor(jam)).padStart(2, '0') + '.00';
+  $('#kwh').textContent = kwh.toFixed(2).replace('.', ',') + ' kWh';
+  $('#rp').textContent = 'Rp' + Math.round(kwh * TARIF).toLocaleString('id-ID');
+  $('#co2').textContent = `Asap pembangkit: ${Math.round(kwh * 850)} g CO₂`;
+}
+$('#rumah').onclick = (e) => { const d = e.target.closest('.alat'); if (!d) return; const i = +d.dataset.i; on[i] = !on[i]; tampil(); };
+$('#jalan').onclick = () => {
+  if (timer) return; if (jam >= 23) awal();
+  timer = setInterval(() => {
+    on.forEach((v, i) => { if (v) { kwh += ALAT[i][2] / 1000; if (!perlu(i)) boros += ALAT[i][2] / 1000; } });
+    jam++; tampil();
+    if (jam >= 23) {
+      clearInterval(timer); timer = null;
+      const persen = kwh ? Math.round(boros / kwh * 100) : 0;
+      $('#info').textContent = `Hari selesai! ${persen}% listrik terbuang untuk alat yang tidak dipakai. ${persen > 30 ? 'Boros! Ulangi dan matikan alat saat tidak diperlukan.' : '👍 Hemat! Mengapa listrik yang hemat juga baik untuk lingkungan?'}`;
+    }
+  }, 600);
+};
+$('#ulang').onclick = awal; awal();
+</script></body></html>

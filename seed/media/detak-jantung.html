@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jantung berdebar setelah berlari</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#fff1f2;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#be123c}
+  .stage{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kartu{background:#fff;border:3px solid #fecdd3;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;min-height:0}
+  #anak{font-size:clamp(50px,10vw,96px);line-height:1}
+  #jantung{font-size:clamp(60px,12vw,110px);line-height:1;cursor:pointer;user-select:none}
+  .denyut{animation:denyut var(--d,.85s) ease-in-out infinite}
+  @keyframes denyut{0%,100%{transform:scale(1)}15%{transform:scale(1.22)}30%{transform:scale(.95)}45%{transform:scale(1.1)}}
+  .bpm{font-size:clamp(26px,5vw,44px);font-weight:900;color:#be123c;line-height:1}
+  canvas{width:100%;height:60px}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #fda4af;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}button.on{background:#e11d48;color:#fff;border-color:#e11d48}
+  .kecil{font-size:clamp(11px,1.5vw,13px);color:#64748b;text-align:center}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+  @media (max-width:520px){.stage{grid-template-columns:1fr}}
+</style></head>
+<body><div class="app">
+  <h1>Pilih kegiatan, lalu ketuk jantung mengikuti detaknya</h1>
+  <div class="stage">
+    <div class="kartu"><div id="anak">🧍</div><div class="bar" id="keg"><button data-k="0" class="on">🪑 Duduk</button><button data-k="1">🚶 Jalan</button><button data-k="2">🏃 Lari</button></div><div class="kecil" id="napas">Napas: tenang</div></div>
+    <div class="kartu"><div id="jantung" class="denyut">❤️</div><div class="bpm" id="bpm">75</div><div>detak per menit</div><canvas id="ekg"></canvas><div class="kecil" id="hitung">Ketuk jantung setiap kali ia berdenyut untuk menghitung sendiri!</div></div>
+  </div>
+  <div class="info" id="info">Saat duduk, jantung berdetak tenang. Coba ajak berlari!</div>
+</div>
+<script>
+const KEG = [['🧍', 75, 'tenang', 'Saat duduk, otot hanya butuh sedikit oksigen. Jantung berdetak tenang.'], ['🚶', 100, 'agak cepat', 'Berjalan: otot bekerja lebih keras, jantung berdetak lebih cepat.'], ['🏃', 140, 'terengah-engah', 'Berlari: otot butuh banyak oksigen dan zat makanan. Jantung memompa darah lebih cepat untuk mengantarnya!']];
+const $ = (s) => document.querySelector(s);
+let bpm = 75, target = 75, ketuk = [], fase = 0;
+$('#keg').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return; const k = KEG[+b.dataset.k];
+  document.querySelectorAll('#keg button').forEach((x) => x.classList.toggle('on', x === b));
+  $('#anak').textContent = k[0]; target = k[1]; $('#napas').textContent = 'Napas: ' + k[2]; $('#info').textContent = k[3]; ketuk = [];
+};
+$('#jantung').onclick = () => {
+  const t = Date.now(); ketuk.push(t); ketuk = ketuk.filter((x) => t - x < 6000);
+  if (ketuk.length >= 4) { const r = Math.round(60000 / ((ketuk.at(-1) - ketuk[0]) / (ketuk.length - 1))); $('#hitung').textContent = `Hitunganmu: ±${r} detak per menit ${Math.abs(r - bpm) < 15 ? '👍 cocok!' : ''}`; }
+  else $('#hitung').textContent = `Ketuk lagi... (${ketuk.length})`;
+};
+const cv = $('#ekg'), ctx = cv.getContext('2d'); let titik = [];
+setInterval(() => {
+  bpm += (target - bpm) * .05; $('#bpm').textContent = Math.round(bpm);
+  $('#jantung').style.setProperty('--d', (60 / bpm).toFixed(2) + 's');
+  cv.width = cv.clientWidth; cv.height = cv.clientHeight;
+  fase += bpm / 60 / 30; const f = fase % 1;
+  const y = f < .05 ? -25 : f < .1 ? 20 : f < .14 ? -5 : 0;
+  titik.push(y); if (titik.length > cv.width / 2) titik.shift();
+  ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2; ctx.beginPath();
+  titik.forEach((v, i) => ctx[i ? 'lineTo' : 'moveTo'](i * 2, cv.height / 2 + v)); ctx.stroke();
+}, 33);
+</script></body></html>

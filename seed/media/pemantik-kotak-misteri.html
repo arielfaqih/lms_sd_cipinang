@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kotak misteri</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#f0fdf4;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#15803d}
+  .kotak-baris{display:flex;gap:8px;justify-content:center}
+  .kotak-baris button.on{background:#16a34a;color:#fff;border-color:#16a34a}
+  .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px;background:#fff;border:3px solid #bbf7d0;border-radius:20px;padding:10px;flex-wrap:wrap}
+  .kotak{font-size:clamp(70px,14vw,130px);line-height:1;transition:transform .2s}
+  .kocok{animation:kocok .5s}
+  @keyframes kocok{20%{transform:rotate(-14deg) translateX(-8px)}40%{transform:rotate(12deg) translateX(8px)}60%{transform:rotate(-10deg)}80%{transform:rotate(8deg)}}
+  .petunjuk{display:flex;flex-direction:column;gap:5px;min-width:200px;max-width:340px;font-size:clamp(12px,1.7vw,15px)}
+  .petunjuk div{background:#f0fdf4;border-radius:12px;padding:6px 9px}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #86efac;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}
+  .tebak button{border-color:#fcd34d}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Tebak isi kotak tanpa melihat!</h1>
+  <div class="kotak-baris" id="pilihKotak"><button data-i="0" class="on">Kotak A</button><button data-i="1">Kotak B</button><button data-i="2">Kotak C</button></div>
+  <div class="stage"><div class="kotak" id="kotak">📦</div><div class="petunjuk" id="petunjuk"></div></div>
+  <div class="bar" id="aksi">
+    <button data-a="dengar">👂 Kocok &amp; dengar</button>
+    <button data-a="raba">✋ Raba dari lubang</button>
+    <button data-a="cium">👃 Cium baunya</button>
+    <button data-a="angkat">💪 Angkat</button>
+  </div>
+  <div class="bar tebak" id="tebak"></div>
+  <div class="info" id="info">Pilih cara menyelidiki. Setiap cara memakai satu indra.</div>
+</div>
+<script>
+const KOTAK = [
+  { isi: 'Jeruk', emoji: '🍊', dengar: 'Duk... duk... bergulir pelan.', raba: 'Bulat, kulitnya agak kasar berpori.', cium: 'Harum segar, asam manis!', angkat: 'Tidak terlalu berat.', suara: [180, .25], opsi: ['Jeruk', 'Bola pingpong', 'Batu'] },
+  { isi: 'Kerincing', emoji: '🔔', dengar: 'Kring-kring-kring! Bunyinya nyaring.', raba: 'Keras, dingin, dan licin (logam).', cium: 'Tidak berbau.', angkat: 'Ringan.', suara: [1400, .08], opsi: ['Kapas', 'Kerincing', 'Roti'] },
+  { isi: 'Kapas', emoji: '☁️', dengar: '... hampir tidak ada bunyi.', raba: 'Sangat lembut dan empuk.', cium: 'Tidak berbau.', angkat: 'Ringan sekali, seperti kosong!', suara: [0, 0], opsi: ['Batu', 'Kapas', 'Sendok'] },
+];
+const INDRA = { dengar: 'telinga', raba: 'kulit', cium: 'hidung', angkat: 'otot dan kulit' };
+let k = 0; const dipakai = new Set(); let ac;
+const $ = (s) => document.querySelector(s);
+function bunyi([f, d]) {
+  if (!f) return; try { ac = ac || new AudioContext(); } catch { return; }
+  for (let i = 0; i < 3; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * (1 + i * .05); o.type = f > 500 ? 'triangle' : 'sine'; g.gain.setValueAtTime(.25, ac.currentTime + i * .15); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + i * .15 + d); o.connect(g).connect(ac.destination); o.start(ac.currentTime + i * .15); o.stop(ac.currentTime + i * .15 + d + .05); }
+}
+function pilih(i) {
+  k = i; dipakai.clear(); $('#kotak').textContent = '📦'; $('#petunjuk').innerHTML = '';
+  document.querySelectorAll('#pilihKotak button').forEach((b) => b.classList.toggle('on', +b.dataset.i === i));
+  $('#tebak').innerHTML = KOTAK[i].opsi.map((o) => `<button data-o="${o}">Isinya ${o.toLowerCase()}?</button>`).join('');
+  $('#info').textContent = 'Pilih cara menyelidiki. Setiap cara memakai satu indra.';
+}
+$('#pilihKotak').onclick = (e) => { const b = e.target.closest('button'); if (b) pilih(+b.dataset.i); };
+$('#aksi').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, d = KOTAK[k];
+  if (a === 'dengar') { const el = $('#kotak'); el.classList.remove('kocok'); void el.offsetWidth; el.classList.add('kocok'); bunyi(d.suara); }
+  if (!dipakai.has(a)) { dipakai.add(a); $('#petunjuk').insertAdjacentHTML('beforeend', `<div>${b.textContent.split(' ')[0]} <b>${d[a]}</b></div>`); }
+  $('#info').textContent = `Kamu memakai ${INDRA[a]}. Sudah ${dipakai.size} petunjuk. Sudah bisa menebak?`;
+};
+$('#tebak').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = KOTAK[k];
+  if (b.dataset.o === d.isi) { $('#kotak').textContent = d.emoji; $('#info').textContent = `🎉 Benar, isinya ${d.isi.toLowerCase()}! Kamu menebak dengan ${dipakai.size} indra tanpa melihat. Indra apa saja yang kamu pakai?`; }
+  else $('#info').textContent = dipakai.size ? 'Belum tepat. Cocokkan lagi dengan petunjukmu, atau pakai indra lain.' : 'Jangan asal tebak! Selidiki dulu dengan indramu.';
+};
+pilih(0);
+</script></body></html>

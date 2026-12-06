@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagram peredaran darah kecil dan besar</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#fff1f2;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#be123c}
+  .stage{flex:1;min-height:0;background:#fff;border:3px solid #fecdd3;border-radius:20px;overflow:hidden}
+  svg{width:100%;height:100%;display:block}
+  .organ{cursor:pointer}.organ rect{transition:stroke-width .2s,fill .2s}
+  .organ:hover rect{stroke-width:5}
+  .organ.benar rect{fill:#dcfce7}.organ.salah rect{fill:#fee2e2}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #fda4af;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}button.on{background:#e11d48;color:#fff;border-color:#e11d48}
+  .jejak{text-align:center;font-weight:800;font-size:clamp(13px,2vw,17px);min-height:1.4em}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Antar sel darah! Ketuk organ sesuai urutan perjalanannya</h1>
+  <div class="bar" id="mode"><button data-m="kecil" class="on">🫁 Peredaran darah KECIL</button><button data-m="besar">🧍 Peredaran darah BESAR</button></div>
+  <div class="stage"><svg viewBox="0 0 400 250" id="svg">
+    <path id="jalur" d="" stroke="#e11d48" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="8 6"/>
+    <g class="organ" data-o="paru"><rect x="140" y="12" width="120" height="50" rx="14" fill="#fff" stroke="#3b82f6" stroke-width="3"/><text x="200" y="35" text-anchor="middle" font-size="20">🫁</text><text x="200" y="54" text-anchor="middle" font-size="11" font-weight="800">PARU-PARU</text></g>
+    <g class="organ" data-o="jantung"><rect x="150" y="100" width="100" height="50" rx="14" fill="#fff" stroke="#e11d48" stroke-width="3"/><text x="200" y="124" text-anchor="middle" font-size="20">🫀</text><text x="200" y="143" text-anchor="middle" font-size="11" font-weight="800">JANTUNG</text></g>
+    <g class="organ" data-o="tubuh"><rect x="120" y="190" width="160" height="50" rx="14" fill="#fff" stroke="#16a34a" stroke-width="3"/><text x="200" y="213" text-anchor="middle" font-size="18">🧠💪🦵</text><text x="200" y="232" text-anchor="middle" font-size="11" font-weight="800">SELURUH TUBUH</text></g>
+    <circle id="sel" r="9" fill="#dc2626" stroke="#fff" stroke-width="2" cx="200" cy="125"/>
+  </svg></div>
+  <div class="jejak" id="jejak"></div>
+  <div class="info" id="info">Sel darah mulai dari jantung. Ke mana ia pergi pada peredaran darah kecil?</div>
+</div>
+<script>
+const URUT = { kecil: ['jantung', 'paru', 'jantung'], besar: ['jantung', 'tubuh', 'jantung'] };
+const POS = { jantung: [200, 125], paru: [200, 37], tubuh: [200, 215] };
+const KET = {
+  kecil: { paru: 'Di paru-paru darah melepas karbon dioksida dan mengambil oksigen. Sel darah kini kaya oksigen (merah terang).', jantung: '🎉 Kembali ke jantung! Jalur jantung → paru-paru → jantung disebut peredaran darah kecil.' },
+  besar: { tubuh: 'Darah mengantar oksigen dan sari makanan ke otak, otot, dan seluruh tubuh, lalu membawa karbon dioksida.', jantung: '🎉 Kembali ke jantung! Jalur jantung → seluruh tubuh → jantung disebut peredaran darah besar.' },
+};
+const $ = (s) => document.querySelector(s);
+let mode = 'kecil', langkah = 1;
+function mulai() {
+  langkah = 1; $('#jalur').setAttribute('d', ''); $('#jejak').textContent = '🫀 Jantung';
+  const s = $('#sel'); s.setAttribute('cx', 200); s.setAttribute('cy', 125); s.setAttribute('fill', mode === 'kecil' ? '#7f1d1d' : '#ef4444');
+  $('#info').textContent = `Sel darah mulai dari jantung. Ke mana ia pergi pada peredaran darah ${mode}?`;
+}
+$('#mode').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; document.querySelectorAll('#mode button').forEach((x) => x.classList.toggle('on', x === b)); mulai(); };
+function gerak(ke, done) {
+  const s = $('#sel'), [x0, y0] = [+s.getAttribute('cx'), +s.getAttribute('cy')], [x1, y1] = POS[ke];
+  const off = mode === 'kecil' ? (ke === 'paru' ? -60 : 60) : (ke === 'tubuh' ? 60 : -60);
+  let t = 0; const id = setInterval(() => {
+    t = Math.min(1, t + .04);
+    const cx = (x0 + x1) / 2 + off;
+    s.setAttribute('cx', (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1);
+    s.setAttribute('cy', (1 - t) ** 2 * y0 + 2 * (1 - t) * t * ((y0 + y1) / 2) + t * t * y1);
+    if (t === 1) { clearInterval(id); done(); }
+  }, 30);
+  const d = $('#jalur').getAttribute('d') || `M${x0} ${y0}`;
+  $('#jalur').setAttribute('d', `${d} Q${(x0 + x1) / 2 + off} ${(y0 + y1) / 2} ${x1} ${y1}`);
+}
+document.querySelectorAll('.organ').forEach((g) => g.addEventListener('click', () => {
+  const u = URUT[mode]; if (langkah >= u.length) { mulai(); return; }
+  const o = g.dataset.o;
+  if (o !== u[langkah]) { g.classList.add('salah'); setTimeout(() => g.classList.remove('salah'), 600); $('#info').textContent = 'Bukan ke situ. Ingat: ' + (mode === 'kecil' ? 'darah perlu mengambil oksigen dulu.' : 'darah harus mengantar oksigen ke bagian tubuh.'); return; }
+  g.classList.add('benar'); setTimeout(() => g.classList.remove('benar'), 600);
+  gerak(o, () => {
+    if (o === 'paru') $('#sel').setAttribute('fill', '#ef4444');
+    if (o === 'tubuh') $('#sel').setAttribute('fill', '#7f1d1d');
+    $('#info').textContent = KET[mode][o] + (langkah >= u.length ? ' Ketuk organ mana saja untuk mengulang.' : '');
+  });
+  $('#jejak').textContent += ' → ' + g.querySelector('text:last-child').textContent.toLowerCase();
+  langkah++;
+}));
+mulai();
+</script></body></html>

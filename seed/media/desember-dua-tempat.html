@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desember di Jepang dan di Indonesia</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#faf5ff;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#7c3aed}
+  .stage{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tempat{border:3px solid #e9d5ff;border-radius:20px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px;transition:background 1s}
+  .tempat h2{position:absolute;top:8px;left:10px;margin:0;font-size:clamp(14px,2.2vw,19px);background:rgba(255,255,255,.85);border-radius:10px;padding:2px 8px}
+  .suhu{position:absolute;top:8px;right:10px;font-weight:900;font-size:clamp(16px,2.6vw,22px);background:rgba(255,255,255,.85);border-radius:10px;padding:2px 8px}
+  .orang{font-size:clamp(46px,9vw,84px);line-height:1}
+  .lbl{background:rgba(255,255,255,.9);border-radius:10px;padding:3px 9px;font-weight:800;font-size:clamp(12px,1.8vw,16px);margin-top:4px}
+  .langit{position:absolute;inset:0;pointer-events:none;font-size:clamp(16px,3vw,26px)}
+  .langit span{position:absolute;animation:turun linear infinite}
+  @keyframes turun{from{transform:translateY(-30px)}to{transform:translateY(400px)}}
+  .row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(12px,1.8vw,16px)}
+  input[type=range]{flex:1;accent-color:#7c3aed;height:28px}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Geser bulannya: bandingkan Jepang dan Indonesia</h1>
+  <div class="stage">
+    <div class="tempat" id="jp"><h2>🇯🇵 Jepang</h2><div class="suhu" id="sjp"></div><div class="langit" id="ljp"></div><div class="orang" id="ojp"></div><div class="lbl" id="mjp"></div></div>
+    <div class="tempat" id="id"><h2>🇮🇩 Indonesia</h2><div class="suhu" id="sid"></div><div class="langit" id="lid"></div><div class="orang" id="oid"></div><div class="lbl" id="mid"></div></div>
+  </div>
+  <div class="row"><span id="nb" style="min-width:5.5em">Desember</span><input type="range" id="b" min="0" max="11" value="11"></div>
+  <div class="info" id="info"></div>
+</div>
+<script>
+const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+// Tokyo (perkiraan suhu rata-rata) dan musim
+const JP = [[5, 'dingin', '❄️', '#e0f2fe', '🧥'], [6, 'dingin', '❄️', '#e0f2fe', '🧥'], [9, 'semi', '🌸', '#fce7f3', '🧑'], [14, 'semi', '🌸', '#fce7f3', '🧑'], [19, 'semi', '🌸', '#fce7f3', '🧑'], [22, 'panas', '☀️', '#fef9c3', '😎'], [26, 'panas', '☀️', '#fef9c3', '😎'], [27, 'panas', '☀️', '#fef9c3', '😎'], [23, 'gugur', '🍂', '#ffedd5', '🧑'], [18, 'gugur', '🍂', '#ffedd5', '🧑'], [12, 'gugur', '🍂', '#ffedd5', '🧥'], [8, 'dingin', '❄️', '#e0f2fe', '🧥']];
+const hujanID = (i) => i >= 9 || i <= 2; // Oktober–Maret
+const $ = (s) => document.querySelector(s);
+function hujan(el, emoji, n, cepat) { el.innerHTML = Array.from({ length: n }, () => `<span style="left:${Math.random() * 95}%;animation-duration:${cepat + Math.random()}s;animation-delay:-${Math.random() * 3}s">${emoji}</span>`).join(''); }
+function tampil() {
+  const i = +$('#b').value, j = JP[i], h = hujanID(i);
+  $('#nb').textContent = BLN[i];
+  $('#jp').style.background = j[3]; $('#sjp').textContent = j[0] + '°C'; $('#ojp').textContent = j[4]; $('#mjp').textContent = 'Musim ' + j[1];
+  hujan($('#ljp'), j[1] === 'dingin' ? '❄️' : j[1] === 'gugur' ? '🍂' : j[1] === 'semi' ? '🌸' : '', j[1] === 'panas' ? 0 : 10, j[1] === 'dingin' ? 3 : 4);
+  $('#id').style.background = h ? '#cbd5e1' : '#fef3c7'; $('#sid').textContent = (h ? 27 : 28) + '°C'; $('#oid').textContent = h ? '☔' : '🧒'; $('#mid').textContent = h ? 'Musim hujan' : 'Musim kemarau';
+  hujan($('#lid'), h ? '💧' : '', h ? 14 : 0, 1);
+  $('#info').textContent = `${BLN[i]}: di Jepang ${j[0]}°C (musim ${j[1]}), di Indonesia ±${h ? 27 : 28}°C (${h ? 'musim hujan' : 'musim kemarau'}). ` +
+    'Jepang jauh dari khatulistiwa sehingga punya 4 musim dengan suhu yang sangat berubah. Indonesia di khatulistiwa: hangat sepanjang tahun.';
+}
+$('#b').oninput = tampil; tampil();
+</script></body></html>

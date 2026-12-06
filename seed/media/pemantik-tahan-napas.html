@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Berapa lama kamu bisa menahan napas?</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#eff6ff;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#1d4ed8}
+  .stage{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr;gap:10px}
+  .kartu{background:#fff;border:3px solid #bfdbfe;border-radius:20px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0}
+  svg{width:100%;height:100%;max-height:260px}
+  #paru{transform-origin:100px 110px;transition:transform 1.2s ease}
+  .waktu{font-size:clamp(36px,8vw,72px);font-weight:900;color:#1d4ed8;line-height:1}
+  .meter{width:100%;font-size:clamp(12px,1.6vw,14px);font-weight:700}
+  .tabung{height:16px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:2px}
+  .tabung div{height:100%;transition:width .2s}
+  #o2{background:#3b82f6;width:100%}#co2{background:#a855f7;width:0}
+  #tahan{font:inherit;font-weight:900;font-size:clamp(15px,2.4vw,21px);border:0;border-radius:18px;padding:14px 22px;background:#2563eb;color:#fff;cursor:pointer;box-shadow:0 5px 0 #1e40af;user-select:none;touch-action:none}
+  #tahan.aktif{background:#7c3aed;box-shadow:0 2px 0 #5b21b6;transform:translateY(3px)}
+  .catatan{font-size:clamp(12px,1.6vw,14px);color:#475569;text-align:center}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+  @media (max-width:520px){.stage{grid-template-columns:1fr}}
+</style></head>
+<body><div class="app">
+  <h1>Tekan dan tahan tombol selama kamu menahan napas</h1>
+  <div class="stage">
+    <div class="kartu"><svg viewBox="0 0 200 200">
+      <path d="M100 20 v60" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>
+      <g id="paru"><path d="M95 75 C60 70 40 110 45 160 C50 180 85 180 92 160 Z" fill="#fb7185"/><path d="M105 75 C140 70 160 110 155 160 C150 180 115 180 108 160 Z" fill="#fb7185"/></g>
+      <path d="M35 185 Q100 160 165 185" stroke="#a16207" stroke-width="6" fill="none" id="diafragma"/>
+      <g id="butir"></g>
+    </svg></div>
+    <div class="kartu">
+      <div class="waktu" id="waktu">0</div><div>detik</div>
+      <div class="meter">Oksigen di tubuh 🔵<div class="tabung"><div id="o2"></div></div></div>
+      <div class="meter">Karbon dioksida (sisa) 🟣<div class="tabung"><div id="co2"></div></div></div>
+      <button id="tahan">🤐 Tahan napas</button>
+      <div class="catatan" id="rekor">Jangan dipaksakan. Lepaskan kalau sudah tidak nyaman.</div>
+    </div>
+  </div>
+  <div class="info" id="info">Tarik napas dalam-dalam, lalu tekan dan tahan tombolnya sambil benar-benar menahan napas.</div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let mulai = 0, timer = null, rekor = 0, napas = 0;
+const NS = 'http://www.w3.org/2000/svg';
+function bernapas() { // animasi napas biasa
+  if (timer) return; napas = 1 - napas;
+  $('#paru').style.transform = `scale(${napas ? 1.12 : .95})`;
+  if (napas) for (let i = 0; i < 4; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 4); c.setAttribute('fill', '#3b82f6'); c.setAttribute('cx', 100); c.setAttribute('cy', 20); c.innerHTML = `<animate attributeName="cy" from="15" to="${120 + i * 10}" dur="1s" fill="freeze"/><animate attributeName="cx" from="100" to="${i % 2 ? 70 : 130}" dur="1s" fill="freeze"/>`; $('#butir').appendChild(c); setTimeout(() => c.remove(), 1100); }
+}
+setInterval(bernapas, 1400);
+function tekan(e) {
+  e.preventDefault(); if (timer) return;
+  $('#tahan').classList.add('aktif'); $('#paru').style.transform = 'scale(1.12)';
+  mulai = Date.now();
+  timer = setInterval(() => {
+    const d = (Date.now() - mulai) / 1000;
+    $('#waktu').textContent = Math.floor(d);
+    $('#o2').style.width = Math.max(10, 100 - d * 1.8) + '%'; $('#co2').style.width = Math.min(95, d * 1.9) + '%';
+    $('#info').textContent = d < 10 ? 'Tubuh tetap memakai oksigen walau kamu tidak bernapas...' : d < 25 ? 'Oksigen berkurang, karbon dioksida menumpuk. Mulai terasa ingin bernapas?' : 'Tubuh memberi sinyal kuat: harus bernapas! Lepaskan sekarang.';
+  }, 100);
+}
+function lepas() {
+  if (!timer) return; clearInterval(timer); timer = null;
+  const d = Math.floor((Date.now() - mulai) / 1000); rekor = Math.max(rekor, d);
+  $('#tahan').classList.remove('aktif'); $('#rekor').textContent = `Tadi: ${d} detik · Terlama: ${rekor} detik`;
+  $('#o2').style.width = '100%'; $('#co2').style.width = '0';
+  $('#info').textContent = `Huaah! Kamu menahan napas ${d} detik. Mengapa kita tidak bisa menahan napas terlalu lama? Apa yang dibutuhkan tubuh dari udara?`;
+}
+$('#tahan').addEventListener('pointerdown', tekan);
+['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => $('#tahan').addEventListener(ev, lepas));
+</script></body></html>

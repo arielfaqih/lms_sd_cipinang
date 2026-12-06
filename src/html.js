@@ -1,6 +1,22 @@
 // Pembantu HTML: escape otomatis + kerangka halaman
 'use strict';
 const db = require('./db');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+// Alamat aset statis dengan sidik isi berkas (?v=hash), supaya browser selalu memuat versi terbaru
+// setelah LMS diperbarui, meskipun sebelumnya pernah membuka LMS lain di alamat yang sama.
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const sidikAset = new Map();
+function aset(p) {
+  if (!sidikAset.has(p)) {
+    let v = '0';
+    try { v = crypto.createHash('sha1').update(fs.readFileSync(path.join(PUBLIC_DIR, p))).digest('hex').slice(0, 10); } catch { /* berkas tidak ada */ }
+    sidikAset.set(p, `/static/${p}?v=${v}`);
+  }
+  return sidikAset.get(p);
+}
 
 class Raw { constructor(s) { this.s = String(s); } toString() { return this.s; } }
 const raw = (s) => new Raw(s ?? '');
@@ -99,7 +115,7 @@ function page({ title, user, body, active = '', head = '', bodyClass = '', pesan
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · LMS IPAS ${esc(sekolah)}</title>
 <link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/css/app.css?v=13">
+<link rel="stylesheet" href="${aset('css/app.css')}">
 ${head}
 </head><body class="${esc(bodyClass)}${user ? ' has-side' : ''}">
 ${side}
@@ -118,7 +134,7 @@ ${galat ? html`<div class="flash err" role="alert"><b class="flash-ic">!</b><spa
 ${fmt(body)}
 </main>
 </div>
-<script src="/static/js/app.js?v=8"></script>
+<script src="${aset('js/app.js')}"></script>
 </body></html>`;
 }
 
@@ -136,4 +152,4 @@ function sanitize(input) {
 }
 const stripTags = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 
-module.exports = { html, raw, esc, page, pageHead, icon, sanitize, stripTags, JENIS_KOMPONEN, JENIS_MAP, JUMLAH_TEMPLAT, REFLEKSI_BAWAAN, isiBawaan, JENIS_SOAL, KESULITAN, JENIS_MEDIA };
+module.exports = { aset, html, raw, esc, page, pageHead, icon, sanitize, stripTags, JENIS_KOMPONEN, JENIS_MAP, JUMLAH_TEMPLAT, REFLEKSI_BAWAAN, isiBawaan, JENIS_SOAL, KESULITAN, JENIS_MEDIA };

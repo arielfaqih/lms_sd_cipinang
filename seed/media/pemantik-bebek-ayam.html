@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bebek berenang, ayam tidak</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#fff7ed;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#c2410c}
+  .stage{flex:1;min-height:0;position:relative;border:3px solid #fed7aa;border-radius:20px;overflow:hidden;background:linear-gradient(#bae6fd 0 45%,#86efac 45% 60%,#38bdf8 60%)}
+  .kolam{position:absolute;left:0;right:0;top:60%;bottom:0}
+  .hewan{position:absolute;font-size:clamp(46px,9vw,84px);line-height:1;top:30%;transition:left 1.2s ease,top 1.2s ease;cursor:grab;user-select:none;touch-action:none}
+  .hewan.tenggelam{animation:tenggelam 1.2s forwards}.hewan.apung{animation:apung 1.4s ease-in-out infinite}
+  @keyframes apung{50%{transform:translateY(-6px) rotate(-4deg)}}
+  @keyframes tenggelam{40%{transform:translateY(14px)}70%{transform:translateY(4px) rotate(10deg)}100%{transform:translateY(10px) rotate(-8deg)}}
+  .kaki{position:absolute;right:10px;top:10px;background:#fff;border-radius:16px;padding:6px 10px;text-align:center;font-size:clamp(12px,1.7vw,15px);border:2px solid #fdba74;max-width:46%}
+  .kaki svg{width:100%;max-width:190px;height:auto}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #fdba74;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}button.on{background:#ea580c;color:#fff;border-color:#ea580c}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Seret bebek atau ayam ke kolam!</h1>
+  <div class="stage" id="stage">
+    <div class="kolam" id="kolam"></div>
+    <div class="hewan" id="bebek" style="left:8%">🦆</div>
+    <div class="hewan" id="ayam" style="left:26%">🐓</div>
+    <div class="kaki" id="kaki" hidden></div>
+  </div>
+  <div class="bar">
+    <button data-k="bebek">🔍 Lihat kaki bebek</button>
+    <button data-k="ayam">🔍 Lihat kaki ayam</button>
+    <button id="ulang">🔁 Kembali ke darat</button>
+  </div>
+  <div class="info" id="info">Seret hewan ke air biru. Siapa yang bisa mendayung dan berenang?</div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const stage = $('#stage');
+const KAKI = {
+  bebek: `<b>Kaki bebek</b><svg viewBox="0 0 120 70"><path d="M60 5 v25 L15 62 Q35 52 45 64 Q55 50 60 66 Q65 50 75 64 Q85 52 105 62 L60 30" fill="#fb923c" stroke="#c2410c" stroke-width="3"/></svg>Ada <b>selaput</b> di antara jari, seperti dayung.`,
+  ayam: `<b>Kaki ayam</b><svg viewBox="0 0 120 70"><path d="M60 5 v28 M60 33 L20 64 M60 33 L60 68 M60 33 L100 64 M60 33 L45 18" stroke="#ca8a04" stroke-width="6" stroke-linecap="round" fill="none"/></svg>Jari terpisah dan bercakar, cocok untuk <b>mengais tanah</b>.`,
+};
+document.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('[data-k]').forEach((x) => x.classList.toggle('on', x === b));
+  $('#kaki').hidden = false; $('#kaki').innerHTML = KAKI[b.dataset.k];
+});
+function cekKolam(el) {
+  const r = el.getBoundingClientRect(), k = $('#kolam').getBoundingClientRect();
+  const diAir = r.top + r.height * .6 > k.top;
+  el.classList.remove('apung', 'tenggelam');
+  if (!diAir) { $('#info').textContent = 'Hewan masih di darat. Seret ke air biru!'; return; }
+  el.style.top = '58%'; void el.offsetWidth;
+  if (el.id === 'bebek') { el.classList.add('apung'); $('#info').textContent = 'Bebek mengapung dan mendayung dengan lincah! Bagian tubuh mana yang membantunya? Lihat kakinya.'; }
+  else { el.classList.add('tenggelam'); $('#info').textContent = 'Aduh, ayam kesulitan dan basah kuyup! Bulunya tidak tahan air dan kakinya tidak bisa mendayung. Bandingkan kaki keduanya.'; }
+}
+document.querySelectorAll('.hewan').forEach((el) => {
+  el.addEventListener('pointerdown', (e) => {
+    el.setPointerCapture(e.pointerId); el.style.transition = 'none'; el.style.cursor = 'grabbing';
+    const s = stage.getBoundingClientRect();
+    const gerak = (ev) => {
+      el.style.left = (ev.clientX - s.left - el.offsetWidth / 2) / s.width * 100 + '%';
+      el.style.top = (ev.clientY - s.top - el.offsetHeight / 2) / s.height * 100 + '%';
+    };
+    const lepas = () => { el.removeEventListener('pointermove', gerak); el.style.transition = ''; el.style.cursor = ''; cekKolam(el); };
+    el.addEventListener('pointermove', gerak); el.addEventListener('pointerup', lepas, { once: true });
+  });
+});
+$('#ulang').onclick = () => {
+  [['bebek', 8], ['ayam', 26]].forEach(([id, x]) => { const el = $('#' + id); el.classList.remove('apung', 'tenggelam'); el.style.left = x + '%'; el.style.top = '30%'; });
+  $('#info').textContent = 'Seret hewan ke air biru. Siapa yang bisa mendayung dan berenang?';
+};
+</script></body></html>

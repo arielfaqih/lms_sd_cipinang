@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot mainan atau kucing?</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#fff7ed;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#c2410c}
+  .duo{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kartu{background:#fff;border:3px solid #fed7aa;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;position:relative;overflow:hidden}
+  .tokoh{font-size:clamp(60px,12vw,120px);line-height:1;transition:transform .4s,filter .4s}
+  .nama{font-weight:800;font-size:clamp(15px,2.3vw,20px)}
+  .hasil{min-height:2.8em;text-align:center;font-size:clamp(12px,1.8vw,16px);line-height:1.35;padding:0 4px}
+  .ya{color:#15803d;font-weight:700}.tidak{color:#b91c1c;font-weight:700}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #fdba74;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+  button.done{background:#ffedd5}
+  .skor{display:flex;justify-content:center;gap:16px;font-weight:800;font-size:clamp(13px,2vw,17px)}
+  .tanya{background:#c2410c;color:#fff;border-radius:16px;padding:8px 12px;text-align:center;font-weight:700;font-size:clamp(13px,2vw,17px)}
+  .lompat{animation:lompat .6s}.layu{filter:grayscale(1) brightness(.8)}
+  @keyframes lompat{30%{transform:translateY(-18px) scale(1.08)}}
+  .besar{transform:scale(1.25)}
+</style></head>
+<body><div class="app">
+  <h1>Uji: siapa yang punya ciri makhluk hidup?</h1>
+  <div class="duo">
+    <div class="kartu"><div class="tokoh" id="t0">🤖</div><div class="nama">Robot mainan</div><div class="hasil" id="h0">Pilih uji di bawah.</div></div>
+    <div class="kartu"><div class="tokoh" id="t1">🐱</div><div class="nama">Kucing</div><div class="hasil" id="h1">Pilih uji di bawah.</div></div>
+  </div>
+  <div class="skor"><span>🤖 ciri hidup: <b id="s0">0</b>/5</span><span>🐱 ciri hidup: <b id="s1">0</b>/5</span></div>
+  <div class="bar" id="bar">
+    <button data-u="makan">🍗 Beri makan</button>
+    <button data-u="tumbuh">📅 Tunggu 1 tahun</button>
+    <button data-u="napas">🫁 Bernapas?</button>
+    <button data-u="anak">🍼 Punya anak?</button>
+    <button data-u="baterai">🔋 Tanpa baterai / makanan</button>
+  </div>
+  <div class="tanya" id="tanya">Robot bisa berjalan dan menyala. Kucing juga bisa berjalan. Coba semua uji, lalu putuskan!</div>
+</div>
+<script>
+const U = {
+  makan: [['Robot tidak mau makan. Ia tidak butuh makanan.', 0, ''], ['Kucing makan dengan lahap. Ia butuh makanan.', 1, 'lompat']],
+  tumbuh: [['Setahun kemudian robot tetap sama besar.', 0, ''], ['Anak kucing tumbuh menjadi kucing besar!', 1, 'besar']],
+  napas: [['Robot tidak bernapas. Tidak ada udara yang dihirup.', 0, ''], ['Perut kucing naik turun. Ia bernapas!', 1, 'lompat']],
+  anak: [['Robot tidak bisa punya anak. Robot dibuat di pabrik.', 0, ''], ['Kucing bisa melahirkan anak kucing. 🐈🐈', 1, 'lompat']],
+  baterai: [['Tanpa baterai, robot diam saja. Robot bergerak karena listrik dari baterai.', 0, 'layu'], ['Tanpa makanan, kucing lemas, tetapi ia masih hidup dan mencari makan.', 1, '']],
+};
+const sudah = new Set(); const skor = [0, 0];
+document.getElementById('bar').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const u = b.dataset.u; b.classList.add('done');
+  U[u].forEach(([teks, hidup, efek], i) => {
+    const h = document.getElementById('h' + i), t = document.getElementById('t' + i);
+    h.innerHTML = `<span class="${hidup ? 'ya' : 'tidak'}">${hidup ? '✔' : '✘'}</span> ${teks}`;
+    t.className = 'tokoh'; void t.offsetWidth; if (efek) t.classList.add(efek);
+    if (!sudah.has(u) && hidup) skor[i]++;
+    document.getElementById('s' + i).textContent = skor[i];
+  });
+  sudah.add(u);
+  if (sudah.size === 5) document.getElementById('tanya').textContent = 'Robot 0 dari 5, kucing 5 dari 5. Jadi, apakah robot mainan itu makhluk hidup? Jelaskan alasanmu!';
+});
+</script></body></html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Produsen, konsumen, pengurai</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#f0fdf4;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#15803d}
+  .kartu-baris{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:64px;background:#fff;border-radius:16px;padding:6px}
+  .kartu{font-size:clamp(28px,5vw,44px);background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:4px 10px;cursor:grab;touch-action:none;user-select:none;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+  .kartu small{font-size:clamp(10px,1.4vw,12px);font-weight:700;color:#475569}
+  .kartu.pilih{outline:3px solid #facc15}
+  .kotak{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .wadah{border:3px dashed #cbd5e1;border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;padding:6px 4px;gap:4px;overflow:auto;cursor:pointer;transition:background .2s}
+  .wadah h3{margin:0;font-size:clamp(11px,1.6vw,14px);text-align:center}
+  .wadah p{margin:0;font-size:clamp(10px,1.3vw,12px);color:#64748b;text-align:center}
+  .wadah .isi{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;font-size:clamp(22px,3.6vw,32px)}
+  .wadah.hover{background:#fef9c3}
+  .w0{border-color:#22c55e}.w1{border-color:#f59e0b}.w2{border-color:#f97316}.w3{border-color:#ef4444}.w4{border-color:#a16207}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+  @media (max-width:560px){.kotak{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body><div class="app">
+  <h1>Seret (atau ketuk lalu ketuk kotak) setiap makhluk ke perannya</h1>
+  <div class="kartu-baris" id="kartu"></div>
+  <div class="kotak" id="kotak">
+    <div class="wadah w0" data-k="0"><h3>🌱 PRODUSEN</h3><p>membuat makanan sendiri dengan cahaya matahari</p><div class="isi"></div></div>
+    <div class="wadah w1" data-k="1"><h3>KONSUMEN I</h3><p>pemakan tumbuhan</p><div class="isi"></div></div>
+    <div class="wadah w2" data-k="2"><h3>KONSUMEN II</h3><p>pemakan hewan pemakan tumbuhan</p><div class="isi"></div></div>
+    <div class="wadah w3" data-k="3"><h3>KONSUMEN III</h3><p>puncak rantai makanan</p><div class="isi"></div></div>
+    <div class="wadah w4" data-k="4"><h3>🍄 PENGURAI</h3><p>menguraikan makhluk mati</p><div class="isi"></div></div>
+  </div>
+  <div class="info" id="info">Skor: 0/10. Mulai dari padi!</div>
+</div>
+<script>
+const M = [['🌾', 'padi', 0], ['🌿', 'rumput', 0], ['🐀', 'tikus', 1], ['🦗', 'belalang', 1], ['🐍', 'ular', 2], ['🐸', 'katak', 2], ['🦅', 'elang', 3], ['🍄', 'jamur', 4], ['🦠', 'bakteri', 4], ['🐛', 'ulat', 1]];
+const ALASAN = ['Tumbuhan hijau membuat makanannya sendiri.', 'Ia memakan tumbuhan.', 'Ia memakan hewan pemakan tumbuhan.', 'Tidak ada yang memangsanya di sawah.', 'Ia menguraikan sisa makhluk hidup yang mati.'];
+const $ = (s) => document.querySelector(s);
+let skor = 0, pilih = null;
+$('#kartu').innerHTML = M.sort(() => Math.random() - .5).map(([e, n, k]) => `<div class="kartu" data-k="${k}" data-n="${n}">${e}<small>${n}</small></div>`).join('');
+function taruh(kartu, wadah) {
+  const k = +kartu.dataset.k, w = +wadah.dataset.k;
+  if (k === w) {
+    wadah.querySelector('.isi').insertAdjacentHTML('beforeend', `<span title="${kartu.dataset.n}">${kartu.firstChild.textContent}</span>`); kartu.remove(); skor++;
+    $('#info').textContent = `✔ Tepat! ${kartu.dataset.n[0].toUpperCase() + kartu.dataset.n.slice(1)}: ${ALASAN[k]} Skor: ${skor}/10` + (skor === 10 ? ' 🎉 Selesai! Mengapa pengurai juga penting?' : '');
+  } else $('#info').textContent = `✘ ${kartu.dataset.n} bukan di situ. Pikirkan: apa makanannya?`;
+  pilih = null; document.querySelectorAll('.kartu').forEach((x) => x.classList.remove('pilih'));
+}
+$('#kotak').addEventListener('click', (e) => { const w = e.target.closest('.wadah'); if (w && pilih) taruh(pilih, w); });
+$('#kartu').addEventListener('pointerdown', (e) => {
+  const k = e.target.closest('.kartu'); if (!k) return;
+  const r = k.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, x0 = e.clientX, y0 = e.clientY;
+  let geser = false, hantu = null;
+  const gerak = (ev) => {
+    if (!geser && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6) { geser = true; hantu = k.cloneNode(true); Object.assign(hantu.style, { position: 'fixed', pointerEvents: 'none', zIndex: 9, width: r.width + 'px' }); document.body.appendChild(hantu); k.style.opacity = .3; }
+    if (!geser) return; hantu.style.left = ev.clientX - dx + 'px'; hantu.style.top = ev.clientY - dy + 'px';
+    document.querySelectorAll('.wadah').forEach((w) => { const b = w.getBoundingClientRect(); w.classList.toggle('hover', ev.clientX > b.left && ev.clientX < b.right && ev.clientY > b.top && ev.clientY < b.bottom); });
+  };
+  const lepas = (ev) => {
+    removeEventListener('pointermove', gerak); removeEventListener('pointerup', lepas);
+    if (!geser) { pilih = k; document.querySelectorAll('.kartu').forEach((x) => x.classList.toggle('pilih', x === k)); $('#info').textContent = `${k.dataset.n} dipilih. Sekarang ketuk kotak perannya.`; return; }
+    hantu.remove(); k.style.opacity = '';
+    const w = [...document.querySelectorAll('.wadah')].find((w) => w.classList.contains('hover'));
+    document.querySelectorAll('.wadah').forEach((x) => x.classList.remove('hover'));
+    if (w) taruh(k, w);
+  };
+  addEventListener('pointermove', gerak); addEventListener('pointerup', lepas);
+});
+</script></body></html>

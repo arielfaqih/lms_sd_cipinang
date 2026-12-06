@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ikan di akuarium</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#eff6ff;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#1d4ed8}
+  .isi{flex:1;min-height:0;display:flex;gap:8px}
+  .stage{flex:1.6;min-width:0;position:relative;border:6px solid #334155;border-top-width:14px;border-radius:12px;overflow:hidden;background:#38bdf8;transition:background 1s,filter 1s}
+  .keruh{position:absolute;inset:0;background:#78716c;opacity:0;transition:opacity 1s;pointer-events:none}
+  .gelap{position:absolute;inset:0;background:#0f172a;opacity:0;transition:opacity 1s;pointer-events:none}
+  .ikan{position:absolute;font-size:clamp(28px,5vw,46px);transition:top 2s ease,left 2s ease,transform .5s,filter 1s}
+  .tumbuhan{position:absolute;bottom:0;font-size:clamp(34px,6vw,58px);transition:filter 1s,transform 1s;transform-origin:bottom}
+  .pasir{position:absolute;left:0;right:0;bottom:0;height:10%;background:#fde68a}
+  .gel{position:absolute;bottom:10%;width:8px;height:8px;border-radius:50%;border:2px solid #e0f2fe;animation:naik 2.5s linear forwards}
+  @keyframes naik{to{transform:translateY(-300px);opacity:0}}
+  .status{flex:1;min-width:150px;display:flex;flex-direction:column;gap:8px;background:#fff;border:3px solid #bfdbfe;border-radius:18px;padding:8px;font-size:clamp(12px,1.6vw,14px);font-weight:700}
+  .tabung{height:14px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:2px}
+  .tabung div{height:100%;transition:width .6s,background .6s}
+  .hari{font-size:clamp(16px,2.6vw,22px);font-weight:900;color:#1d4ed8;text-align:center}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #93c5fd;border-radius:14px;padding:8px 11px;cursor:pointer;background:#fff;font-size:clamp(12px,1.7vw,15px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}button.mati{background:#fee2e2;border-color:#fca5a5}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Atur akuarium Rina, lalu majukan harinya</h1>
+  <div class="isi">
+    <div class="stage" id="stage"><div class="pasir"></div>
+      <div class="tumbuhan" style="left:8%">🌿</div><div class="tumbuhan" style="left:70%">🌿</div><div class="tumbuhan" style="left:40%">🪴</div>
+      <div class="ikan" id="i1" style="left:20%;top:30%">🐟</div><div class="ikan" id="i2" style="left:60%;top:50%">🐠</div>
+      <div class="keruh" id="keruh"></div><div class="gelap" id="gelap"></div>
+    </div>
+    <div class="status">
+      <div class="hari" id="hari">Hari ke-0</div>
+      <div>🐟 Kesehatan ikan<div class="tabung"><div id="sIkan"></div></div></div>
+      <div>🌿 Kesehatan tanaman air<div class="tabung"><div id="sTan"></div></div></div>
+      <div>💨 Oksigen di air<div class="tabung"><div id="sO2"></div></div></div>
+    </div>
+  </div>
+  <div class="bar">
+    <button id="lampu">💡 Lampu: menyala</button>
+    <button id="air">💧 Air: jernih</button>
+    <button id="pompa">🫧 Pompa udara: hidup</button>
+    <button id="maju" style="background:#2563eb;color:#fff;border-color:#2563eb">⏩ Maju 1 hari</button>
+    <button id="ulang">🔁</button>
+  </div>
+  <div class="info" id="info">Semua baik-baik saja. Coba matikan lampu dan buat air keruh seperti di akuarium Rina, lalu majukan harinya.</div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let S;
+function awal() { S = { lampu: true, jernih: true, pompa: true, hari: 0, ikan: 100, tan: 100, o2: 100 }; tampil(); }
+function warna(v) { return v > 60 ? '#22c55e' : v > 30 ? '#f59e0b' : '#ef4444'; }
+function tampil() {
+  $('#lampu').textContent = '💡 Lampu: ' + (S.lampu ? 'menyala' : 'mati'); $('#lampu').classList.toggle('mati', !S.lampu);
+  $('#air').textContent = '💧 Air: ' + (S.jernih ? 'jernih' : 'keruh'); $('#air').classList.toggle('mati', !S.jernih);
+  $('#pompa').textContent = '🫧 Pompa udara: ' + (S.pompa ? 'hidup' : 'mati'); $('#pompa').classList.toggle('mati', !S.pompa);
+  $('#gelap').style.opacity = S.lampu ? 0 : .45; $('#keruh').style.opacity = S.jernih ? 0 : .6;
+  $('#hari').textContent = 'Hari ke-' + S.hari;
+  [['sIkan', S.ikan], ['sTan', S.tan], ['sO2', S.o2]].forEach(([id, v]) => { $('#' + id).style.width = v + '%'; $('#' + id).style.background = warna(v); });
+  document.querySelectorAll('.tumbuhan').forEach((t) => { t.style.filter = `grayscale(${1 - S.tan / 100})`; t.style.transform = `scaleY(${.6 + S.tan / 250})`; });
+  document.querySelectorAll('.ikan').forEach((f) => { f.style.filter = `grayscale(${1 - S.ikan / 100})`; f.style.transform = S.ikan < 25 ? 'rotate(160deg)' : ''; });
+}
+function renang() {
+  document.querySelectorAll('.ikan').forEach((f) => {
+    if (S.ikan < 25) { f.style.top = '8%'; return; }
+    const lambat = S.ikan < 60 ? .4 : 1;
+    f.style.left = 10 + Math.random() * 70 * lambat + '%'; f.style.top = 15 + Math.random() * 55 + '%';
+  });
+  if (S.pompa) for (let i = 0; i < 3; i++) { const g = document.createElement('div'); g.className = 'gel'; g.style.left = 88 + Math.random() * 6 + '%'; g.style.animationDelay = i * .4 + 's'; $('#stage').appendChild(g); setTimeout(() => g.remove(), 3200); }
+}
+setInterval(renang, 2000);
+$('#lampu').onclick = () => { S.lampu = !S.lampu; tampil(); };
+$('#air').onclick = () => { S.jernih = !S.jernih; tampil(); };
+$('#pompa').onclick = () => { S.pompa = !S.pompa; tampil(); };
+$('#ulang').onclick = () => { awal(); $('#info').textContent = 'Akuarium kembali seperti semula.'; };
+$('#maju').onclick = () => {
+  S.hari++;
+  const cahaya = S.lampu && S.jernih; // tanaman butuh cahaya untuk membuat makanan dan oksigen
+  S.tan = Math.max(0, Math.min(100, S.tan + (cahaya ? 5 : -18)));
+  const tambahO2 = (S.pompa ? 15 : 0) + (cahaya ? S.tan / 10 : 0);
+  S.o2 = Math.max(0, Math.min(100, S.o2 - 20 + tambahO2 + (S.jernih ? 0 : -6)));
+  S.ikan = Math.max(0, Math.min(100, S.ikan + (S.o2 > 50 ? 4 : S.o2 > 25 ? -10 : -25) + (S.jernih ? 0 : -6)));
+  tampil();
+  const t = [];
+  if (!cahaya) t.push('Tanaman air tidak mendapat cahaya, jadi tidak bisa membuat makanan dan oksigen.');
+  if (S.o2 < 50) t.push('Oksigen di air berkurang, ikan megap-megap ke permukaan.');
+  if (!S.jernih) t.push('Air keruh dan kotor membuat ikan sakit.');
+  $('#info').textContent = (t.join(' ') || 'Ikan dan tanaman sehat. Cahaya, air bersih, dan udara saling mendukung.') + (S.ikan < 25 ? ' 😢 Ikan sekarat! Benda tak hidup apa saja yang ternyata penting bagi makhluk hidup?' : '');
+};
+awal();
+</script></body></html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matahari terbit di timur</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#faf5ff;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#7c3aed}
+  .stage{flex:1;min-height:0;border:3px solid #e9d5ff;border-radius:20px;overflow:hidden}
+  canvas{width:100%;height:100%;display:block}
+  .row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(12px,1.8vw,16px)}
+  input[type=range]{flex:1;accent-color:#f59e0b;height:28px}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #c4b5fd;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}button.on{background:#7c3aed;color:#fff;border-color:#7c3aed}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Geser jamnya: ke mana Matahari dan bayangan pohon bergerak?</h1>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="row">🕕 06.00 <input type="range" id="jam" min="6" max="18" step=".1" value="6.5"> 18.00 🕕</div>
+  <div class="bar"><button id="putar">▶️ Putar sehari</button><button id="angkasa">🌍 Lihat dari luar angkasa</button></div>
+  <div class="info" id="info">Pagi hari Matahari muncul di ufuk TIMUR. Geser jam dan perhatikan bayangan pohon.</div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = (s) => document.querySelector(s);
+let angkasa = false, putar = null;
+function ukur() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+addEventListener('resize', ukur); ukur();
+$('#putar').onclick = () => {
+  if (putar) { clearInterval(putar); putar = null; return; }
+  $('#jam').value = 6; putar = setInterval(() => { const j = +$('#jam').value + .1; $('#jam').value = j; info(); if (j >= 18) { clearInterval(putar); putar = null; } }, 60);
+};
+$('#angkasa').onclick = (e) => { angkasa = !angkasa; e.target.classList.toggle('on', angkasa); info(); };
+$('#jam').oninput = info;
+function info() {
+  const j = +$('#jam').value;
+  $('#info').textContent = angkasa ? 'Dari luar angkasa: Matahari diam! Bumi yang berputar (berotasi) dari barat ke timur, sehingga Matahari TAMPAK bergerak dari timur ke barat.'
+    : j < 9 ? 'Pagi: Matahari di timur, bayangan pohon panjang ke arah barat.' : j < 14 ? 'Siang: Matahari tinggi di atas kepala, bayangan paling pendek.' : 'Sore: Matahari di barat, bayangan panjang ke arah timur. Benarkah Matahari yang bergerak?';
+}
+function loop() {
+  const W = cv.width, H = cv.height, s = Math.min(W / 400, H / 240), j = +$('#jam').value;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.setTransform(s, 0, 0, s, (W - 400 * s) / 2, (H - 240 * s) / 2);
+  if (angkasa) {
+    ctx.fillStyle = '#020617'; ctx.fillRect(-400, -200, 1200, 700);
+    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(60, 120, 36, 0, 7); ctx.fill();
+    const a = (j - 6) / 12 * Math.PI; // rotasi
+    ctx.save(); ctx.translate(270, 120);
+    ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(0, 0, 60, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(2,6,23,.6)'; ctx.beginPath(); ctx.arc(0, 0, 60, -Math.PI / 2, Math.PI / 2); ctx.fill();
+    ctx.rotate(-a + Math.PI); ctx.font = '22px "Segoe UI Emoji"'; ctx.textAlign = 'center'; ctx.fillText('🧍', 0, -62); ctx.restore();
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Bumi berotasi ⟲', 270, 215);
+  } else {
+    const t = (j - 6) / 12; // 0..1
+    const terang = Math.sin(t * Math.PI);
+    const g = ctx.createLinearGradient(0, 0, 0, 200);
+    g.addColorStop(0, `hsl(205,${60 + terang * 30}%,${25 + terang * 45}%)`); g.addColorStop(1, `hsl(${30 + terang * 170},80%,${50 + terang * 30}%)`);
+    ctx.fillStyle = g; ctx.fillRect(-400, -200, 1200, 400);
+    const sx = 360 - t * 320, sy = 190 - terang * 160;
+    ctx.fillStyle = '#facc15'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 25; ctx.beginPath(); ctx.arc(sx, sy, 18, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#65a30d'; ctx.fillRect(-400, 190, 1200, 200);
+    // bayangan pohon
+    const px = 200, tinggi = 60, dx = px - sx, dy = Math.max(10, 190 - sy);
+    const panjang = Math.min(180, tinggi * Math.abs(dx) / dy);
+    ctx.fillStyle = 'rgba(20,83,45,.6)'; ctx.beginPath(); ctx.ellipse(px + Math.sign(dx) * panjang / 2, 196, panjang / 2 + 6, 6, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#78350f'; ctx.fillRect(px - 4, 190 - tinggi, 8, tinggi); ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(px, 190 - tinggi, 24, 0, 7); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('BARAT', 6, 225); ctx.textAlign = 'right'; ctx.fillText('TIMUR', 394, 225);
+    ctx.textAlign = 'center'; ctx.fillText(String(Math.floor(j)).padStart(2, '0') + '.' + String(Math.round((j % 1) * 60)).padStart(2, '0'), 200, 20);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+</script></body></html>

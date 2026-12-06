@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ke mana nasi yang kita makan?</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#eff6ff;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#1d4ed8}
+  .stage{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+  .kartu{background:#fff;border:3px solid #bfdbfe;border-radius:20px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;position:relative}
+  .piring{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .piring button{font-size:clamp(28px,5vw,46px);padding:4px 8px}
+  svg{width:100%;height:100%;max-height:100%}
+  .organ{fill:#fecdd3;stroke:#e11d48;stroke-width:2;transition:fill .3s,stroke .3s}
+  .organ.on{fill:#fde047}
+  .pipa{fill:none;stroke:#fda4af;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+  .pipa.tipis{stroke-width:6;stroke:#fb7185}
+  .pipa.on{fill:none;stroke:#facc15}
+  .tenaga{width:100%;font-weight:800;font-size:clamp(12px,1.7vw,15px)}
+  .tabung{height:16px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+  #isi{height:100%;width:10%;background:linear-gradient(90deg,#f97316,#22c55e);transition:width .6s}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #93c5fd;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}button:disabled{opacity:.4}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+  #suap{transition:transform 1s ease}
+</style></head>
+<body><div class="app">
+  <h1>Ketuk makanan untuk menyuapkannya, lalu ikuti perjalanannya</h1>
+  <div class="stage">
+    <div class="kartu">
+      <div class="piring" id="piring"><button data-f="🍚">🍚</button><button data-f="🥬">🥬</button><button data-f="🟫">🟫</button></div>
+      <div style="font-size:12px;color:#64748b">nasi · sayur · tempe</div>
+      <div class="tenaga">⚡ Tenaga tubuh<div class="tabung"><div id="isi"></div></div></div>
+      <button id="lari">🏃 Pakai tenaga untuk berlari</button>
+    </div>
+    <div class="kartu"><svg viewBox="0 0 200 260" id="svg">
+      <circle cx="100" cy="28" r="24" fill="#fed7aa"/><path d="M90 36 q10 8 20 0" stroke="#7c2d12" stroke-width="3" fill="none"/>
+      <path class="organ pipa" data-o="0" d="M100 52 V112" />
+      <path class="organ" data-o="1" d="M100 108 q50 -10 48 28 q-4 26 -44 16 q-10 -3 -6 -12 z"/>
+      <path class="organ pipa" data-o="3" d="M62 222 V160 H140 V222" />
+      <path class="organ pipa tipis" data-o="2" d="M104 160 q-30 0 -28 10 q2 10 50 8 q18 2 14 12 q-6 8 -60 6 q-14 2 -10 12 q6 8 54 6 q14 2 6 12" />
+      <text id="suap" x="0" y="0" font-size="20" text-anchor="middle" opacity="0">🍚</text>
+      <text x="150" y="82" font-size="10" fill="#475569">kerongkongan</text><text x="150" y="128" font-size="10" fill="#475569">lambung</text>
+      <text x="146" y="195" font-size="10" fill="#475569">usus halus</text><text x="146" y="225" font-size="10" fill="#475569">usus besar</text>
+    </svg></div>
+  </div>
+  <div class="info" id="info">Siang tadi kamu makan nasi, sayur, dan tempe. Ketuk makanannya!</div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const JALAN = [[100, 80, 'Makanan dikunyah, lalu turun lewat kerongkongan...'], [122, 132, 'Di lambung, makanan diaduk sampai lembut seperti bubur...'], [100, 186, 'Di usus halus, sari makanan diserap masuk ke darah dan dibawa ke seluruh tubuh!'], [62, 205, 'Sisa yang tidak terpakai menuju usus besar.']];
+let tenaga = 10, sibuk = false;
+function setTenaga(v) { tenaga = Math.max(0, Math.min(100, v)); $('#isi').style.width = tenaga + '%'; }
+$('#piring').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b || sibuk) return;
+  sibuk = true; const s = $('#suap'); s.textContent = b.dataset.f; s.setAttribute('opacity', 1); s.style.transition = 'none'; s.style.transform = 'translate(100px,40px)'; void s.getBoundingClientRect(); s.style.transition = '';
+  JALAN.forEach(([x, y, t], i) => setTimeout(() => {
+    s.style.transform = `translate(${x}px,${y}px)`; $('#info').textContent = t;
+    document.querySelectorAll('.organ').forEach((o) => o.classList.toggle('on', +o.dataset.o === i));
+    if (i === 2) setTenaga(tenaga + 22);
+  }, 300 + i * 1500));
+  setTimeout(() => { s.setAttribute('opacity', 0); document.querySelectorAll('.organ').forEach((o) => o.classList.remove('on')); sibuk = false;
+    $('#info').textContent = 'Tenaga bertambah! Jadi, makanan tidak hilang begitu saja. Bagaimana makanan bisa berubah menjadi tenaga?'; }, 300 + 4 * 1500);
+};
+$('#lari').onclick = () => {
+  if (tenaga < 20) { $('#info').textContent = '😩 Tenaga hampir habis. Tubuh butuh makanan dulu!'; return; }
+  setTenaga(tenaga - 20); $('#info').textContent = 'Berlari memakai tenaga dari sari makanan yang dibawa darah ke otot.';
+};
+setTenaga(10);
+</script></body></html>

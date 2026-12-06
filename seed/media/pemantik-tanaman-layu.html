@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tanaman yang layu</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#f0fdf4;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#15803d}
+  .stage{flex:1;min-height:0;background:#fff;border:3px solid #bbf7d0;border-radius:20px;overflow:hidden;position:relative}
+  svg{width:100%;height:100%;display:block}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #86efac;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+  .bagian{cursor:pointer}.bagian:hover{filter:brightness(1.15)}
+  #tanaman{transform-origin:200px 250px;transition:transform 1s}
+  .daun{transition:transform 1s, fill 1s}
+  .tetes{animation:naik 1.6s linear forwards}
+  @keyframes naik{from{transform:translateY(0);opacity:1}to{transform:translateY(-150px);opacity:0}}
+  @keyframes jatuh{from{transform:translateY(-40px);opacity:1}to{transform:translateY(60px);opacity:0}}
+  .hujan{animation:jatuh .7s linear forwards}
+</style></head>
+<body><div class="app">
+  <h1>Hidupkan lagi tanaman bayam Rina</h1>
+  <div class="stage"><svg viewBox="0 0 400 320" id="svg">
+    <rect width="400" height="320" fill="#ecfeff"/>
+    <text x="20" y="30" font-size="16" font-weight="800" fill="#15803d" id="hari">Hari ke-7 tanpa air</text>
+    <g id="tanaman">
+      <path class="bagian" data-b="batang" d="M200 250 C198 200 202 170 200 120" stroke="#4d7c0f" stroke-width="9" fill="none"/>
+      <g id="daunKiri" class="daun"><ellipse class="bagian daun" data-b="daun" cx="165" cy="160" rx="38" ry="16" fill="#65a30d" transform="rotate(-25 165 160)"/></g>
+      <g id="daunKanan" class="daun"><ellipse class="bagian daun" data-b="daun" cx="235" cy="140" rx="38" ry="16" fill="#65a30d" transform="rotate(25 235 140)"/></g>
+      <ellipse class="bagian daun" data-b="daun" cx="200" cy="105" rx="16" ry="30" fill="#65a30d"/>
+    </g>
+    <path d="M120 250 h160 l-20 60 h-120z" fill="#c2410c"/>
+    <rect x="115" y="242" width="170" height="14" rx="4" fill="#9a3412"/>
+    <g class="bagian" data-b="akar" opacity=".9">
+      <rect x="128" y="256" width="144" height="40" fill="#78350f" opacity=".55"/>
+      <path d="M200 256 v30 M200 266 l-22 18 M200 268 l24 16 M200 276 l-12 18 M200 276 l14 16" stroke="#fde68a" stroke-width="3" fill="none"/>
+    </g>
+    <g id="efek"></g>
+  </svg></div>
+  <div class="bar">
+    <button id="siram">🚿 Siram tanah</button>
+    <button id="daun">💦 Semprot daun saja</button>
+    <button id="lupa">☀️ Lupa menyiram</button>
+  </div>
+  <div class="info" id="info">Tanaman layu. Coba siram, lalu ketuk bagian tanaman (akar, batang, daun) untuk menebak jalan masuknya air.</div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+let segar = 0; // 0 layu .. 3 segar
+function gambar() {
+  const layu = 3 - segar;
+  $('#daunKiri').style.transform = `rotate(${layu * 12}deg)`; $('#daunKiri').style.transformOrigin = '200px 165px';
+  $('#daunKanan').style.transform = `rotate(${-layu * 12}deg)`; $('#daunKanan').style.transformOrigin = '200px 145px';
+  $('#tanaman').style.transform = `rotate(${layu * 4}deg) scaleY(${1 - layu * .05})`;
+  document.querySelectorAll('ellipse.daun').forEach((d) => d.setAttribute('fill', ['#a3a33d', '#8fa632', '#77a82a', '#16a34a'][segar]));
+  $('#hari').textContent = segar === 3 ? 'Segar kembali!' : segar === 0 ? 'Layu: kekurangan air' : 'Mulai segar...';
+}
+function tetes(x, y, cls, n) {
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', x + (Math.random() * 30 - 15)); c.setAttribute('cy', y); c.setAttribute('r', 4); c.setAttribute('fill', '#38bdf8');
+    c.setAttribute('class', cls); $('#efek').appendChild(c); setTimeout(() => c.remove(), 1700);
+  }, i * 160);
+}
+gambar();
+$('#siram').onclick = () => {
+  tetes(200, 240, 'hujan', 6);
+  setTimeout(() => tetes(200, 280, 'tetes', 8), 500);
+  segar = Math.min(3, segar + 1); setTimeout(gambar, 900);
+  $('#info').textContent = segar === 3 ? 'Tanaman segar lagi! Lihat tetes air naik dari dalam tanah. Bagian mana yang pertama menyerap air?' : 'Air meresap ke tanah... Perhatikan tetes biru yang naik. Siram lagi!';
+};
+$('#daun').onclick = () => {
+  tetes(200, 70, 'hujan', 6);
+  $('#info').textContent = 'Daun basah, tetapi tanah tetap kering. Tanaman masih layu. Hmm, berarti air tidak banyak masuk lewat daun...';
+};
+$('#lupa').onclick = () => { segar = Math.max(0, segar - 1); gambar(); $('#info').textContent = 'Matahari terik dan tanah kering. Tanaman makin layu.'; };
+const TEBAK = {
+  akar: '✔ Tepat! Akar di dalam tanah menyerap air. Lalu air naik melalui batang ke daun.',
+  batang: 'Batang mengangkut air ke atas, seperti pipa. Tetapi dari mana air pertama kali masuk? Coba ketuk bagian lain.',
+  daun: 'Daun memakai air untuk membuat makanan. Coba "Semprot daun saja": apakah tanaman jadi segar?',
+};
+document.querySelectorAll('.bagian').forEach((g) => g.addEventListener('click', () => { $('#info').textContent = TEBAK[g.dataset.b]; }));
+</script></body></html>

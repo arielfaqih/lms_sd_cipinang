@@ -5,7 +5,7 @@
 const express = require('express');
 const QRCode = require('qrcode');
 const net = require('../net');
-const { html, page } = require('../html');
+const { aset, html, page } = require('../html');
 
 const r = express.Router();
 const SESI = new Map(); // kode -> { kode, userId, layar:Set<res>, hp:Set<res>, state, aktif }
@@ -105,7 +105,7 @@ r.get('/remote/:kode', (req, res) => {
     <details class="rm-daftar"><summary>☰ Lompat ke layar…</summary><ol id="daftar"></ol></details>
     <p class="rm-pesan" id="pesan" role="status"></p>
   </div>
-  <script src="/static/js/remote.js?v=1"></script>`;
+  <script src="${aset('js/remote.js')}"></script>`;
   res.send(page({ title: 'Remote presentasi', user: req.user, body, bodyClass: 'is-remote' }));
 });
 

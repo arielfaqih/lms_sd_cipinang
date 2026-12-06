@@ -3,7 +3,7 @@
 const express = require('express');
 const { kirimPdf } = require('../pdf');
 const db = require('../db');
-const { html, raw, esc, page, pageHead, icon, sanitize, stripTags, JENIS_KOMPONEN, JENIS_MAP, JENIS_SOAL, JUMLAH_TEMPLAT, isiBawaan } = require('../html');
+const { aset, html, raw, esc, page, pageHead, icon, sanitize, stripTags, JENIS_KOMPONEN, JENIS_MAP, JENIS_SOAL, JUMLAH_TEMPLAT, isiBawaan } = require('../html');
 const { renderMedia, renderFigure, thumb } = require('../mediaview');
 
 const r = express.Router();
@@ -410,7 +410,7 @@ r.get('/komponen/:id/edit', (req, res) => {
       <progress hidden max="100" value="0"></progress>
     </form>
   </details>`}
-  <script src="/static/js/editor.js"></script>`;
+  <script src="${aset('js/editor.js')}"></script>`;
   res.send(page({ title: 'Edit layar', user: req.user, body, active: 'k' + s.kelas_id, pesan: req.query.pesan, galat: req.query.galat }));
 });
 
@@ -587,7 +587,7 @@ r.get('/sajikan/:id', (req, res) => {
       <p style="text-align:right;margin:0"><button type="button" class="btn" data-act="remote-close">Tutup</button></p>
     </dialog>
   </div>
-  <script src="/static/js/presenter.js?v=7"></script>`;
+  <script src="${aset('js/presenter.js')}"></script>`;
   res.send(page({ title: s.judul, user: req.user, body, bodyClass: 'is-presenter' }));
 });
 

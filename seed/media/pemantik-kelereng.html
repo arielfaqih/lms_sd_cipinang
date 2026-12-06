@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelereng di lantai</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#f0fdf4;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#15803d}
+  .stage{flex:1;min-height:0;position:relative;border:3px solid #bbf7d0;border-radius:20px;overflow:hidden;background:#fff;touch-action:none}
+  canvas{width:100%;height:100%;display:block;cursor:grab}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #86efac;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}button.on{background:#16a34a;color:#fff;border-color:#16a34a}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+  .catat{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:clamp(12px,1.6vw,14px)}
+  .catat span{background:#fff;border-radius:99px;padding:3px 9px;border:1px solid #bbf7d0}
+</style></head>
+<body><div class="app">
+  <h1>Tarik kelereng ke belakang, lalu lepaskan untuk menyentil!</h1>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="bar" id="lantai">
+    <button data-l="keramik" class="on">⬜ Lantai keramik</button>
+    <button data-l="karpet">🟥 Karpet</button>
+    <button data-l="pasir">🟨 Pasir</button>
+    <button data-l="es">🧊 Es licin</button>
+  </div>
+  <div class="info" id="info">Kelereng diam. Apa yang membuatnya bergerak? Dan kenapa nanti berhenti sendiri?</div>
+  <div class="catat" id="catat"></div>
+</div>
+<script>
+const L = { keramik: ['#e5e7eb', .985, 'Lantai keramik'], karpet: ['#fca5a5', .955, 'Karpet'], pasir: ['#fde68a', .92, 'Pasir'], es: ['#bae6fd', .997, 'Es licin'] };
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let lantai = 'keramik', b = { x: 60, y: 0, vx: 0 }, tarik = null, bergerak = false, jarak = 0, catat = {};
+function ukur() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; b.y = cv.height * .6; }
+addEventListener('resize', ukur); ukur();
+const R = () => 14 * devicePixelRatio;
+document.getElementById('lantai').onclick = (e) => {
+  const t = e.target.closest('button'); if (!t || bergerak) return;
+  lantai = t.dataset.l; document.querySelectorAll('#lantai button').forEach((x) => x.classList.toggle('on', x === t));
+  b.x = cv.width * .22; b.vx = 0; document.getElementById('info').textContent = `Permukaan: ${L[lantai][2]}. Sentil dengan kekuatan yang sama, lalu bandingkan!`;
+};
+function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * devicePixelRatio, y: (e.clientY - r.top) * devicePixelRatio }; }
+cv.addEventListener('pointerdown', (e) => { if (bergerak) return; const p = pos(e); if (Math.hypot(p.x - b.x, p.y - b.y) < R() * 4) { tarik = p; cv.setPointerCapture(e.pointerId); } });
+cv.addEventListener('pointermove', (e) => { if (tarik) tarik = pos(e); });
+cv.addEventListener('pointerup', () => {
+  if (!tarik) return;
+  const d = Math.max(0, Math.min(cv.width * .2, b.x - tarik.x)); tarik = null;
+  if (d < 8) { document.getElementById('info').textContent = 'Tarik kelereng ke KIRI dulu, lalu lepaskan.'; return; }
+  b.vx = d * .045; bergerak = true; jarak = b.x;
+  document.getElementById('info').textContent = 'Wuss! Jarimu memberi dorongan (gaya). Kelereng menggelinding...';
+});
+function loop() {
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = L[lantai][0]; ctx.fillRect(0, H * .6 + R(), W, H);
+  if (lantai === 'karpet' || lantai === 'pasir') { ctx.fillStyle = 'rgba(0,0,0,.08)'; for (let x = 0; x < W; x += 9 * devicePixelRatio) ctx.fillRect(x, H * .6 + R(), 3, 5 * devicePixelRatio); }
+  if (bergerak) {
+    b.x += b.vx; b.vx *= L[lantai][1];
+    if (b.x > W - R()) { b.x = W - R(); b.vx = -b.vx * .4; }
+    if (Math.abs(b.vx) < .15 * devicePixelRatio) {
+      bergerak = false; b.vx = 0;
+      const m = Math.round((b.x - jarak) / cv.width * 300);
+      catat[lantai] = m;
+      document.getElementById('info').textContent = `Kelereng berhenti setelah ${m} cm. Tidak ada yang menahannya... atau ada? Coba permukaan lain!`;
+      document.getElementById('catat').innerHTML = Object.entries(catat).map(([k, v]) => `<span>${L[k][2]}: ${v} cm</span>`).join('');
+      setTimeout(() => { if (!bergerak) b.x = cv.width * .22; }, 1600);
+    }
+  }
+  if (tarik) {
+    const d = Math.max(0, Math.min(cv.width * .2, b.x - tarik.x));
+    ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 4 * devicePixelRatio; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - d, b.y); ctx.stroke();
+    ctx.font = `${30 * devicePixelRatio}px "Segoe UI Emoji"`; ctx.fillText('👉', b.x - d - 40 * devicePixelRatio, b.y + 10 * devicePixelRatio);
+  }
+  const g = ctx.createRadialGradient(b.x - 4, b.y - 4, 2, b.x, b.y, R()); g.addColorStop(0, '#e0f2fe'); g.addColorStop(1, '#2563eb');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, R(), 0, 7); ctx.fill();
+  requestAnimationFrame(loop);
+}
+b.x = cv.width * .22; loop();
+</script></body></html>

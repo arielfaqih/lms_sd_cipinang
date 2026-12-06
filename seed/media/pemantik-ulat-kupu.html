@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dari ulat menjadi kupu-kupu?</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#f0fdf4;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#15803d}
+  .stage{flex:1;min-height:0;position:relative;background:linear-gradient(#e0f2fe,#f0fdf4);border:3px solid #bbf7d0;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .ranting{position:absolute;left:5%;right:5%;top:30%;height:10px;background:#92400e;border-radius:9px}
+  .daunan{position:absolute;top:calc(30% + 6px);display:flex;gap:4%;left:8%;right:8%;justify-content:space-around}
+  .daunan span{font-size:clamp(34px,6vw,56px);cursor:pointer;transition:transform .2s,opacity .4s;user-select:none}
+  .daunan span:hover{transform:scale(1.15) rotate(-8deg)}
+  .daunan span.habis{opacity:.12;pointer-events:none}
+  #hewan{position:absolute;top:calc(30% + 70px);font-size:clamp(40px,8vw,80px);line-height:1;transition:transform .5s,left 1s;left:45%}
+  #hewan.terbang{animation:terbang 3s ease-in-out infinite}
+  @keyframes terbang{0%,100%{transform:translate(0,0)}25%{transform:translate(60px,-90px) rotate(10deg)}50%{transform:translate(-40px,-140px)}75%{transform:translate(-80px,-60px) rotate(-10deg)}}
+  .meter{position:absolute;left:10px;top:10px;background:#fff;border-radius:12px;padding:5px 9px;font-weight:800;font-size:clamp(12px,1.7vw,15px)}
+  .jalur{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+  .jalur span{background:#fff;border:2px solid #d1d5db;border-radius:99px;padding:3px 10px;font-weight:700;font-size:clamp(12px,1.7vw,15px);opacity:.45}
+  .jalur span.on{opacity:1;border-color:#16a34a}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #86efac;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}button:disabled{opacity:.4}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Beri makan ulat dan amati perubahannya</h1>
+  <div class="stage">
+    <div class="meter" id="meter">Daun dimakan: 0</div>
+    <div class="ranting"></div>
+    <div class="daunan" id="daunan"></div>
+    <div id="hewan">🐛</div>
+  </div>
+  <div class="jalur" id="jalur"><span class="on">🥚 Telur</span><span class="on">🐛 Ulat</span><span>🫘 Kepompong</span><span>🦋 Kupu-kupu</span></div>
+  <div class="bar"><button id="tunggu" disabled>⏳ Tunggu 2 minggu</button><button id="ulang">🔁 Mulai lagi</button></div>
+  <div class="info" id="info">Ketuk daun jeruk untuk memberi makan ulat yang rakus!</div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let makan = 0, tahap = 1;
+function mulai() {
+  makan = 0; tahap = 1; $('#hewan').textContent = '🐛'; $('#hewan').className = ''; $('#hewan').style.transform = 'scale(.6)';
+  $('#daunan').innerHTML = '<span>🍃</span>'.repeat(6);
+  $('#tunggu').disabled = true; $('#meter').textContent = 'Daun dimakan: 0'; jalur(); $('#info').textContent = 'Ketuk daun jeruk untuk memberi makan ulat yang rakus!';
+}
+function jalur() { document.querySelectorAll('#jalur span').forEach((s, i) => s.classList.toggle('on', i <= tahap)); }
+$('#daunan').onclick = (e) => {
+  const d = e.target.closest('span'); if (!d || tahap !== 1) return;
+  d.classList.add('habis'); makan++;
+  $('#hewan').style.transform = `scale(${.6 + makan * .12})`;
+  $('#meter').textContent = 'Daun dimakan: ' + makan;
+  if (makan === 6) { $('#info').textContent = 'Ulat sudah besar dan kenyang. Sekarang ia diam dan membungkus diri... Tekan "Tunggu".'; tahap = 2; $('#hewan').textContent = '🫘'; $('#hewan').style.transform = 'scale(1)'; jalur(); $('#tunggu').disabled = false; }
+  else $('#info').textContent = `Nyam! Ulat makin besar. Makan ${6 - makan} daun lagi.`;
+};
+$('#tunggu').onclick = () => {
+  if (tahap !== 2) return;
+  $('#tunggu').disabled = true; $('#hewan').style.transform = 'scale(1.1) rotate(8deg)';
+  $('#info').textContent = 'Kepompong bergoyang... ada yang keluar!';
+  setTimeout(() => { tahap = 3; jalur(); $('#hewan').textContent = '🦋'; $('#hewan').style.transform = ''; $('#hewan').className = 'terbang';
+    $('#info').textContent = 'Muncul kupu-kupu! Bentuknya sangat berbeda dari ulat. Jadi, apakah ulat dan kupu-kupu hewan yang sama?'; }, 1500);
+};
+$('#ulang').onclick = mulai; mulai();
+</script></body></html>

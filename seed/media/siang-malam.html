@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagram siang dan malam</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#0f172a;color:#f8fafc}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#c4b5fd}
+  .stage{flex:1;min-height:0;border:3px solid #334155;border-radius:20px;overflow:hidden;touch-action:none}
+  canvas{width:100%;height:100%;display:block;cursor:grab}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #475569;border-radius:14px;padding:8px 12px;cursor:pointer;background:#1e293b;color:#f8fafc;font-size:clamp(12px,1.8vw,16px)}
+  button.on{background:#7c3aed;border-color:#a78bfa}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#1e293b;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Putar Bumi dengan menyeret. Kapan Indonesia siang, kapan malam?</h1>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="bar"><button id="auto">▶️ Rotasi otomatis</button><button id="tukar">🇧🇷 Tambah Brasil</button></div>
+  <div class="info" id="info">Seret Bumi ke kiri/kanan untuk memutarnya.</div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let sudut = 0, auto = false, seret = null, brasil = false;
+function ukur() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+addEventListener('resize', ukur); ukur();
+cv.addEventListener('pointerdown', (e) => { seret = e.clientX; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', (e) => { if (seret === null) return; sudut += (e.clientX - seret) * .01; seret = e.clientX; });
+cv.addEventListener('pointerup', () => seret = null);
+document.getElementById('auto').onclick = (e) => { auto = !auto; e.target.classList.toggle('on', auto); };
+document.getElementById('tukar').onclick = (e) => { brasil = !brasil; e.target.classList.toggle('on', brasil); };
+function status(a) { const x = Math.cos(a); return x < 0 ? 'siang' : 'malam'; } // matahari di kiri
+function jam(a) { const h = ((((-a / (2 * Math.PI)) * 24 + 12) % 24) + 24) % 24; return String(Math.floor(h)).padStart(2, '0') + '.00'; }
+function loop() {
+  const W = cv.width, H = cv.height, s = Math.min(W / 400, H / 240);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, W, H); ctx.setTransform(s, 0, 0, s, (W - 400 * s) / 2, (H - 240 * s) / 2);
+  if (auto) sudut -= .01;
+  ctx.fillStyle = '#facc15'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(-10, 120, 50, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(253,224,71,.35)'; ctx.lineWidth = 2; for (let y = 50; y <= 190; y += 28) { ctx.beginPath(); ctx.moveTo(50, y); ctx.lineTo(170, y); ctx.stroke(); }
+  const cx = 250, cy = 120, R = 75;
+  ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+  // benua kasar (tampak dari kutub utara)
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(sudut);
+  ctx.fillStyle = '#16a34a'; [[0, 1.2], [1.6, .9], [3.2, 1], [4.6, .8]].forEach(([a, l]) => { ctx.beginPath(); ctx.arc(0, 0, R * .85, a, a + l); ctx.arc(0, 0, R * .45, a + l, a, true); ctx.fill(); });
+  const tandai = (a, emoji) => { ctx.save(); ctx.rotate(a); ctx.font = '22px "Segoe UI Emoji"'; ctx.textAlign = 'center'; ctx.fillText(emoji, R * .68, 8); ctx.restore(); };
+  tandai(Math.PI, '🇮🇩'); if (brasil) tandai(0, '🇧🇷');
+  ctx.restore();
+  ctx.fillStyle = 'rgba(2,6,23,.62)'; ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, Math.PI / 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SIANG', cx - 40, cy + R + 18); ctx.fillText('MALAM', cx + 40, cy + R + 18);
+  ctx.fillText('dilihat dari atas Kutub Utara', cx, 18);
+  const a = sudut + Math.PI, st = status(a);
+  const tx = brasil ? ` · Brasil: ${status(sudut) === 'siang' ? '☀️ siang' : '🌙 malam'}` : '';
+  document.getElementById('info').textContent = `Indonesia: ${st === 'siang' ? '☀️ SIANG (menghadap Matahari)' : '🌙 MALAM (membelakangi Matahari)'}${tx}. Bagian Bumi yang menghadap Matahari mengalami siang.`;
+  requestAnimationFrame(loop);
+}
+loop();
+</script></body></html>

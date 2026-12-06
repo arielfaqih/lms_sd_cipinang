@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiga wujud zat (partikel)</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#f0fdf4;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#15803d}
+  .stage{flex:1;min-height:0;display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+  .wadah{background:#fff;border:3px solid #bbf7d0;border-radius:20px;overflow:hidden;position:relative}
+  canvas{width:100%;height:100%;display:block}
+  .kartu{background:#fff;border:3px solid #bbf7d0;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:clamp(12px,1.7vw,15px);line-height:1.4;overflow:auto}
+  .kartu h2{margin:0;font-size:clamp(18px,3vw,26px)}
+  .row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(12px,1.8vw,16px)}
+  input[type=range]{flex:1;accent-color:#ef4444;height:28px}
+  .bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  button{font:inherit;font-weight:800;border:2px solid #86efac;border-radius:14px;padding:8px 12px;cursor:pointer;background:#fff;font-size:clamp(12px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}button.on{background:#16a34a;color:#fff;border-color:#16a34a}
+  @media (max-width:520px){.stage{grid-template-columns:1fr}}
+</style></head>
+<body><div class="app">
+  <h1>Panaskan atau dinginkan, lalu amati partikelnya</h1>
+  <div class="stage"><div class="wadah"><canvas id="cv"></canvas></div><div class="kartu" id="kartu"></div></div>
+  <div class="row">❄️ Dingin <input type="range" id="suhu" min="-20" max="130" value="-10"> Panas 🔥</div>
+  <div class="bar"><button data-s="-10">🧊 Es (padat)</button><button data-s="40">💧 Air (cair)</button><button data-s="120">♨️ Uap air (gas)</button></div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const N = 36; const P = [];
+for (let i = 0; i < N; i++) P.push({ x: 0, y: 0, vx: Math.random() - .5, vy: Math.random() - .5 });
+function ukur() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+addEventListener('resize', ukur); ukur();
+const INFO = {
+  padat: ['🧊 Padat', 'Partikel tersusun <b>rapat dan teratur</b>. Partikel hanya bergetar di tempatnya.', 'Bentuk <b>tetap</b>, volume <b>tetap</b>.', 'Contoh: es batu, batu, kayu.'],
+  cair: ['💧 Cair', 'Partikel <b>agak renggang</b> dan bisa bergeser, saling melewati.', 'Bentuk <b>mengikuti wadah</b>, volume <b>tetap</b>.', 'Contoh: air, minyak, susu.'],
+  gas: ['♨️ Gas', 'Partikel <b>sangat renggang</b> dan bergerak cepat ke segala arah.', 'Bentuk dan volume <b>memenuhi ruang</b>.', 'Contoh: uap air, udara.'],
+};
+let wujudLama = '';
+const suhu = () => +document.getElementById('suhu').value;
+const wujud = () => suhu() < 0 ? 'padat' : suhu() < 100 ? 'cair' : 'gas';
+function kartu() {
+  const w = wujud(); if (w === wujudLama) return; wujudLama = w;
+  const [j, a, b, c] = INFO[w];
+  document.getElementById('kartu').innerHTML = `<h2>${j}</h2><div>${a}</div><div>${b}</div><div>${c}</div><div style="color:#64748b">Suhu: <b id="angka"></b></div>`;
+}
+document.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => { document.getElementById('suhu').value = b.dataset.s; });
+function loop() {
+  const W = cv.width, H = cv.height, w = wujud(), s = suhu(), r = Math.min(W, H) / 26;
+  kartu(); const a = document.getElementById('angka'); if (a) a.textContent = s + '°C';
+  ctx.clearRect(0, 0, W, H);
+  const cols = 6;
+  P.forEach((p, i) => {
+    if (w === 'padat') {
+      const tx = W / 2 + (i % cols - cols / 2 + .5) * r * 2.1, ty = H - r * 1.2 - Math.floor(i / cols) * r * 2.1;
+      const g = (s + 25) / 25 * r * .15;
+      p.x += (tx - p.x) * .15 + (Math.random() - .5) * g; p.y += (ty - p.y) * .15 + (Math.random() - .5) * g;
+    } else {
+      const v = w === 'cair' ? 1.2 + s / 60 : 4 + (s - 100) / 10;
+      p.x += p.vx * v * devicePixelRatio; p.y += p.vy * v * devicePixelRatio;
+      if (w === 'cair') { p.vy += .05; const top = H * .45; if (p.y < top) { p.y = top; p.vy = Math.abs(p.vy); } }
+      if (p.x < r || p.x > W - r) { p.vx *= -1; p.x = Math.max(r, Math.min(W - r, p.x)); }
+      if (p.y < r || p.y > H - r) { p.vy *= -1; p.y = Math.max(r, Math.min(H - r, p.y)); }
+      const sp = Math.hypot(p.vx, p.vy); if (sp > 1.4) { p.vx *= 1.4 / sp; p.vy *= 1.4 / sp; }
+      if (sp < .3) { p.vx += Math.random() - .5; p.vy -= .3; }
+    }
+    ctx.fillStyle = w === 'padat' ? '#60a5fa' : w === 'cair' ? '#2563eb' : '#94a3b8';
+    ctx.beginPath(); ctx.arc(p.x, p.y, r * .9, 0, 7); ctx.fill();
+  });
+  requestAnimationFrame(loop);
+}
+P.forEach((p) => { p.x = Math.random() * 300 + 20; p.y = Math.random() * 200 + 20; });
+loop();
+</script></body></html>

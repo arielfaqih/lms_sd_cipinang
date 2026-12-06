@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dari mana tenagamu?</title>
+<style>
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#f0fdf4;color:#1c1917}
+  .app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px}
+  h1{margin:0;font-size:clamp(15px,2.4vw,22px);text-align:center;color:#15803d}
+  .stage{flex:1;min-height:0;position:relative;background:linear-gradient(#bae6fd 0 65%,#86efac 65%);border:3px solid #bbf7d0;border-radius:20px;overflow:hidden}
+  #anak{position:absolute;bottom:22%;left:10%;font-size:clamp(50px,10vw,96px);line-height:1;transition:left .8s ease;transform:scaleX(-1)}
+  #anak.lelah{filter:grayscale(.7)}
+  .lompat{animation:lompat .4s 2}
+  @keyframes lompat{50%{transform:scaleX(-1) translateY(-24px)}}
+  .bola{position:absolute;bottom:22%;right:12%;font-size:clamp(28px,5vw,48px)}
+  .sekolah{position:absolute;bottom:30%;right:30%;font-size:clamp(40px,7vw,70px)}
+  .energi{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:clamp(12px,1.8vw,16px)}
+  .tabung{flex:1;height:22px;background:#fff;border:2px solid #334155;border-radius:99px;overflow:hidden}
+  #isi{height:100%;width:30%;background:linear-gradient(90deg,#ef4444,#facc15,#22c55e);transition:width .5s}
+  .kelompok{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+  .bar b{font-size:clamp(12px,1.6vw,14px);color:#57534e}
+  button{font:inherit;font-weight:800;border:2px solid #86efac;border-radius:14px;padding:8px 11px;cursor:pointer;background:#fff;font-size:clamp(12px,1.7vw,15px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  button:active{transform:translateY(2px)}.gerak button{border-color:#fdba74}
+  .info{min-height:2.6em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.35;background:#fff;border-radius:14px;padding:6px 10px}
+</style></head>
+<body><div class="app">
+  <h1>Bantu Dimas beraktivitas seharian!</h1>
+  <div class="stage">
+    <div class="energi">⚡ Tenaga <div class="tabung"><div id="isi"></div></div><span id="angka">30</span></div>
+    <div class="sekolah">🏫</div><div class="bola">⚽</div>
+    <div id="anak">🏃</div>
+  </div>
+  <div class="kelompok">
+    <div class="bar"><b>Makan:</b><button data-m="25" data-n="nasi">🍚 Nasi</button><button data-m="20" data-n="telur">🥚 Telur</button><button data-m="15" data-n="pisang">🍌 Pisang</button></div>
+    <div class="bar gerak"><b>Bergerak:</b><button data-g="20" data-n="berjalan ke sekolah">🚶 Jalan ke sekolah</button><button data-g="35" data-n="bermain bola">⚽ Main bola</button><button data-g="10" data-n="belajar dan berpikir">📖 Belajar</button></div>
+  </div>
+  <div class="info" id="info">Dimas belum sarapan. Tenaganya tinggal sedikit. Coba ajak dia bermain bola!</div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let tenaga = 30;
+function tampil() { $('#isi').style.width = tenaga + '%'; $('#angka').textContent = tenaga; $('#anak').classList.toggle('lelah', tenaga < 20); }
+document.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => {
+  if (tenaga >= 100) { $('#info').textContent = 'Dimas sudah kenyang! Makan berlebihan juga tidak baik.'; return; }
+  tenaga = Math.min(100, tenaga + +b.dataset.m); tampil();
+  $('#info').textContent = `Dimas makan ${b.dataset.n}. Tenaganya bertambah! Makanan menyimpan energi yang diubah tubuh menjadi tenaga.`;
+});
+document.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => {
+  const butuh = +b.dataset.g, a = $('#anak');
+  if (tenaga < butuh) { a.textContent = '🥱'; $('#info').textContent = `Dimas terlalu lemas untuk ${b.dataset.n}. Apa yang ia butuhkan?`; setTimeout(() => a.textContent = '🏃', 1200); return; }
+  tenaga -= butuh; tampil();
+  a.classList.remove('lompat'); void a.offsetWidth; a.classList.add('lompat');
+  a.style.left = b.dataset.g === '35' ? '62%' : b.dataset.g === '20' ? '45%' : '20%';
+  setTimeout(() => a.style.left = '10%', 1500);
+  $('#info').textContent = `Dimas ${b.dataset.n}. Tenaganya berkurang ${butuh}. Dari mana tenaga itu tadinya berasal?`;
+});
+tampil();
+</script></body></html>
