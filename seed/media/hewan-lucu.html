@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kenali Tubuh Hewan</title>
+<style>
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#fdf4ff;color:#1c1917}
+  .app{display:flex;flex-direction:column;height:100%;padding:10px;box-sizing:border-box;gap:8px}
+  .tab{display:flex;gap:6px}
+  .tab button{font:inherit;font-weight:800;border:0;border-radius:99px;padding:7px 16px;cursor:pointer;background:#f5d0fe;color:#86198f;font-size:clamp(13px,1.8vw,16px)}
+  .tab button.aktif{background:#a21caf;color:#fff}
+  .isi{flex:1;min-height:0;display:flex;gap:10px}
+  .daftar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start;flex:1;min-width:0;overflow:auto}
+  .daftar button{font:inherit;border:3px solid #f5d0fe;background:#fff;border-radius:16px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:clamp(11px,1.5vw,14px);font-weight:700}
+  .daftar button span{font-size:clamp(28px,5vw,46px);line-height:1.2}
+  .daftar button.aktif{border-color:#a21caf;background:#fae8ff}
+  .panggung{flex:1.4;min-width:0;background:#fff;border:3px solid #f5d0fe;border-radius:22px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;overflow:auto;position:relative}
+  .besar{font-size:clamp(64px,13vw,120px);line-height:1;animation:lompat 1.8s ease-in-out infinite;cursor:pointer;user-select:none}
+  .besar.goyang{animation:goyang .5s 2}
+  .judul{font-weight:800;font-size:clamp(17px,2.6vw,24px);color:#86198f}
+  .suara{font-size:clamp(12px,1.6vw,15px);color:#78716c}
+  .bagian{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .bagian button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:7px 12px;cursor:pointer;background:#fef3c7;font-size:clamp(13px,1.8vw,16px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  .bagian button.dilihat{background:#bbf7d0}
+  .info{font-size:clamp(13px,1.9vw,17px);line-height:1.45;text-align:center;max-width:560px;min-height:3em}
+  .teka{font-size:clamp(15px,2.3vw,21px);font-weight:700;text-align:center;max-width:600px;line-height:1.4}
+  .pilih{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .pilih button{font-size:clamp(44px,9vw,80px);border:3px solid #f5d0fe;background:#fff;border-radius:22px;padding:4px 14px;cursor:pointer;line-height:1.2}
+  .pilih button.benar{border-color:#16a34a;background:#dcfce7}
+  .pilih button.salah{border-color:#dc2626;background:#fee2e2;animation:goyang .4s}
+  .skor{font-weight:800;color:#a21caf}
+  .lanjut{font:inherit;font-weight:800;border:0;border-radius:99px;padding:8px 18px;background:#a21caf;color:#fff;cursor:pointer;font-size:clamp(13px,1.8vw,16px)}
+  @keyframes lompat{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-14px) scale(.96,1.04)}55%{transform:translateY(0) scale(1.06,.94)}}
+  @keyframes goyang{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+  @media (max-width:520px){.isi{flex-direction:column}.daftar{grid-template-columns:repeat(8,1fr);flex:none}}
+  @media (prefers-reduced-motion:reduce){.besar,.besar.goyang,.pilih button.salah{animation:none}}
+</style></head>
+<body><div class="app">
+  <div class="tab"><button class="aktif" data-t="kenali">🔍 Kenali tubuhnya</button><button data-t="tebak">🎯 Tebak-tebakan</button></div>
+  <div class="isi" id="kenali">
+    <div class="daftar" id="daftar"></div>
+    <div class="panggung">
+      <div class="besar" id="besar" title="Ketuk aku!"></div>
+      <div class="judul" id="judul"></div><div class="suara" id="suara"></div>
+      <div class="bagian" id="bagian"></div>
+      <div class="info" id="info"></div>
+    </div>
+  </div>
+  <div class="isi" id="tebak" hidden>
+    <div class="panggung" style="justify-content:center">
+      <div class="skor" id="skor"></div>
+      <div class="teka" id="teka"></div>
+      <div class="pilih" id="pilih"></div>
+      <div class="info" id="hasil"></div>
+      <button class="lanjut" id="lanjut" hidden>Teka-teki berikutnya ➜</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i);};
+  // [emoji, nama, suara, [[bagian, fungsi], ...]]
+  var H=[
+    ['🐔','Ayam','Kukuruyuk!',[['🦶 Kaki bercakar','Untuk berjalan dan mengais tanah mencari makanan.'],['🔺 Paruh runcing','Untuk mematuk biji-bijian.'],['🪶 Bulu','Menghangatkan tubuh. Ayam punya sayap, tetapi hanya bisa terbang rendah.']]],
+    ['🦆','Bebek','Kwek kwek!',[['🦶 Kaki berselaput','Selaput di antara jari kaki membantu bebek mendayung saat berenang.'],['🟠 Paruh pipih','Untuk menyaring makanan dari air dan lumpur.'],['🪶 Bulu berminyak','Bulunya tidak mudah basah, jadi bebek bisa mengapung.']]],
+    ['🐟','Ikan','Blub blub!',[['〰️ Sirip','Untuk berenang dan berbelok di dalam air.'],['🌀 Ekor','Dikibaskan untuk mendorong tubuh maju.'],['🫧 Insang','Untuk bernapas di dalam air.'],['✨ Sisik','Melindungi tubuh ikan.']]],
+    ['🐦','Burung','Cuit cuit!',[['🪽 Sayap','Untuk terbang.'],['🔺 Paruh','Bentuknya sesuai makanan: paruh kecil runcing untuk biji dan serangga.'],['🦶 Kaki','Jari kakinya bisa mencengkeram dahan.']]],
+    ['🐢','Kura-kura','...pelan-pelan',[['🛡️ Tempurung','Rumah keras untuk berlindung. Saat takut, kepalanya masuk ke tempurung.'],['🦶 Kaki pendek','Untuk berjalan pelan di darat.']]],
+    ['🐰','Kelinci','Nyam nyam wortel!',[['👂 Telinga panjang','Untuk mendengar bahaya dari jauh.'],['🦵 Kaki belakang kuat','Untuk melompat dan berlari cepat.'],['🦷 Gigi depan','Untuk mengerat sayuran.']]],
+    ['🐘','Gajah','Ngoooo!',[['👃 Belalai','Hidung panjang untuk bernapas, mengambil makanan, dan menyemprot air.'],['🦷 Gading','Untuk menggali dan membela diri.'],['👂 Telinga lebar','Dikibaskan agar tubuhnya tidak kepanasan.']]],
+    ['🦋','Kupu-kupu','(terbang tanpa suara)',[['🪽 Sayap berwarna','Untuk terbang. Warnanya membuat burung takut atau bingung.'],['🌀 Belalai kecil','Seperti sedotan untuk mengisap madu bunga.'],['📡 Antena','Untuk mencium bau bunga.']]],
+    ['🐍','Ular','Sssss!',[['🐍 Tubuh panjang tanpa kaki','Ular bergerak dengan meliuk-liukkan tubuhnya (melata).'],['👅 Lidah bercabang','Untuk mencium bau di sekitarnya.'],['✨ Sisik','Melindungi tubuh dan membantu bergerak.']]],
+    ['🐒','Monyet','Uu aa aa!',[['🖐️ Tangan','Untuk memegang dahan dan buah.'],['🌀 Ekor panjang','Membantu menjaga keseimbangan saat memanjat.']]],
+    ['🐄','Sapi','Mooo!',[['🦶 Kaki berkuku','Kuat menahan tubuh yang berat.'],['🦷 Gigi geraham','Untuk mengunyah rumput.'],['🐂 Tanduk','Untuk melindungi diri.']]],
+    ['🦀','Kepiting','Krek krek!',[['🦞 Capit','Untuk menjepit makanan dan membela diri.'],['🛡️ Cangkang keras','Melindungi tubuh yang lunak.'],['🦵 Kaki banyak','Kepiting berjalan menyamping.']]]
+  ];
+  var TEKA=[
+    ['Kakiku berselaput, aku pandai berenang di kolam. Siapakah aku?','🦆',['🦆','🐔','🐰']],
+    ['Aku punya belalai panjang untuk mengambil makanan. Siapakah aku?','🐘',['🐄','🐘','🐒']],
+    ['Aku bernapas dengan insang dan berenang dengan sirip. Siapakah aku?','🐟',['🐢','🦀','🐟']],
+    ['Aku tidak punya kaki. Aku bergerak dengan meliuk-liuk. Siapakah aku?','🐍',['🐍','🦋','🐦']],
+    ['Telingaku panjang, kaki belakangku kuat untuk melompat. Siapakah aku?','🐰',['🐒','🐰','🐔']],
+    ['Aku membawa rumah keras di punggungku ke mana-mana. Siapakah aku?','🐢',['🦀','🐄','🐢']],
+    ['Aku mengisap madu bunga dengan belalai kecil seperti sedotan. Siapakah aku?','🦋',['🦋','🐦','🐟']],
+    ['Aku punya sayap dan jari kaki yang mencengkeram dahan. Siapakah aku?','🐦',['🐔','🐦','🦆']],
+    ['Aku punya capit untuk menjepit dan berjalan menyamping. Siapakah aku?','🦀',['🐢','🐍','🦀']],
+    ['Aku memakai ekor panjangku untuk menjaga keseimbangan saat memanjat pohon. Siapakah aku?','🐒',['🐒','🐘','🐰']]
+  ];
+  var nama={};H.forEach(function(h){nama[h[0]]=h[1];});
+  function pilihHewan(i){var h=H[i];[].forEach.call($('daftar').children,function(b,j){b.classList.toggle('aktif',i===j);});
+    $('besar').textContent=h[0];$('judul').textContent=h[1];$('suara').textContent='';$('info').textContent='Ketuk nama bagian tubuh untuk melihat fungsinya.';
+    $('bagian').innerHTML='';h[3].forEach(function(b){var t=document.createElement('button');t.textContent=b[0];t.onclick=function(){t.classList.add('dilihat');$('info').innerHTML='<b>'+b[0]+'</b>: '+b[1];};$('bagian').appendChild(t);});
+    $('besar').onclick=function(){var e=$('besar');e.classList.remove('goyang');void e.offsetWidth;e.classList.add('goyang');$('suara').textContent='💬 '+h[2];};}
+  H.forEach(function(h,i){var b=document.createElement('button');b.innerHTML='<span>'+h[0]+'</span>'+h[1];b.onclick=function(){pilihHewan(i);};$('daftar').appendChild(b);});
+  var ke=0,skor=0,urut=TEKA.slice().sort(function(){return Math.random()-0.5;});
+  function tampilTeka(){var t=urut[ke],salah=false;$('skor').textContent='⭐ '+skor+' · Teka-teki '+(ke+1)+' dari '+urut.length;$('teka').textContent=t[0];$('hasil').textContent='';$('lanjut').hidden=true;$('pilih').innerHTML='';
+    t[2].forEach(function(e){var b=document.createElement('button');b.textContent=e;b.title=nama[e];b.onclick=function(){if(!$('lanjut').hidden||b.disabled)return;
+      if(e===t[1]){b.classList.add('benar');if(!salah)skor++;$('hasil').innerHTML='🎉 <b>Benar!</b> Aku adalah '+nama[e]+'.';$('lanjut').hidden=false;$('lanjut').textContent=ke+1<urut.length?'Teka-teki berikutnya ➜':'Lihat skor 🏆';$('skor').textContent='⭐ '+skor+' · Teka-teki '+(ke+1)+' dari '+urut.length;}
+      else{salah=true;b.classList.add('salah');b.disabled=true;$('hasil').innerHTML='🙈 Bukan '+nama[e]+'. Coba lagi!';}};$('pilih').appendChild(b);});}
+  function lanjut(){ke++;if(ke<urut.length){tampilTeka();return;}
+    $('teka').textContent=skor>=8?'🏆 Hebat! Kamu jago mengenali hewan!':'👍 Bagus! Ayo main lagi supaya makin jago.';$('pilih').innerHTML='';$('hasil').textContent='Kamu menjawab benar pada percobaan pertama: '+skor+' kali.';
+    $('lanjut').textContent='🔁 Main lagi';$('lanjut').onclick=function(){ke=0;skor=0;urut.sort(function(){return Math.random()-0.5;});$('lanjut').onclick=lanjut;tampilTeka();};}
+  $('lanjut').onclick=lanjut;
+  [].forEach.call(document.querySelectorAll('.tab button'),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll('.tab button'),function(x){x.classList.toggle('aktif',x===b);});
+    $('kenali').hidden=b.getAttribute('data-t')!=='kenali';$('tebak').hidden=b.getAttribute('data-t')!=='tebak';};});
+  pilihHewan(0);tampilTeka();
+})();
+</script>
+</body></html>

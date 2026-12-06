@@ -14,7 +14,7 @@ const teks = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '
 const subbabSemua = () => db.prepare(`SELECT s.id, s.judul, s.status, b.kelas_id FROM subbab s JOIN bab b ON b.id = s.bab_id ORDER BY b.kelas_id, b.urutan, s.urutan`).all();
 
 test('halaman utama dapat dibuka (200)', async () => {
-  for (const u of ['/', '/kelas/4', '/kelas/5', '/kelas/6', '/soal', '/soal/buat', '/media', '/panduan', '/akun', '/remote',
+  for (const u of ['/', '/kelas/3', '/kelas/4', '/kelas/5', '/kelas/6', '/soal', '/soal/buat', '/media', '/panduan', '/akun', '/remote',
     '/admin', '/admin/pengguna', '/admin/backup', '/admin/pengaturan', '/admin/log']) {
     const r = await k.req(u);
     assert.equal(r.status, 200, `${u} → ${r.status}`);
@@ -27,9 +27,10 @@ test('halaman terkunci tanpa login', async () => {
   assert.match(r.headers.get('location'), /\/masuk/);
 });
 
-test('materi bawaan: 19 subbab lengkap sesuai templat', () => {
+test('materi bawaan: 24 subbab (kelas 3–6) lengkap sesuai templat', () => {
   const subs = subbabSemua();
-  assert.equal(subs.length, 19);
+  assert.equal(subs.length, 24);
+  assert.equal(subs.filter((s) => s.kelas_id === 3).length, 5, 'materi kelas 3');
   for (const s of subs) {
     const komps = db.prepare('SELECT * FROM komponen WHERE subbab_id = ? ORDER BY urutan').all(s.id);
     const jenis = new Set(komps.map((x) => x.jenis));

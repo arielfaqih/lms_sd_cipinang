@@ -31,7 +31,7 @@ r.get('/masuk', async (req, res) => {
   <div class="login-wrap">
     <section class="card login">
       <img src="/static/img/logo.svg" alt="" width="64" height="64">
-      <h1>LMS IPAS<br><small>Bagian IPA · ${db.setting('nama_sekolah')} · Kelas 4–6</small></h1>
+      <h1>LMS IPAS<br><small>Bagian IPA · ${db.setting('nama_sekolah')} · Kelas 3–6</small></h1>
       <form method="post" action="/masuk" class="stack">
         <input type="hidden" name="lanjut" value="${lanjut}">
         <label>Nama pengguna<input name="username" autocomplete="username" required autofocus></label>
@@ -185,7 +185,7 @@ r.get('/panduan', (req, res) => {
     <section class="card guide-sec"><span class="guide-no">2</span><div>
       <h2>Menyajikan materi di kelas</h2>
       <ol>
-        <li>Menu kiri → pilih <b>Kelas 4, 5, atau 6</b>.</li>
+        <li>Menu kiri → pilih <b>Kelas 3, 4, 5, atau 6</b>.</li>
         <li>Pada subbab yang diinginkan, klik <span class="ui pri">▶ Sajikan</span>.</li>
         <li>Klik <span class="ui">Layar penuh</span> (atau tekan tombol <kbd>F</kbd>).</li>
         <li>Pindah layar: tombol <span class="ui">Berikutnya</span>, panah keyboard <kbd>→</kbd> <kbd>←</kbd>, remote presenter, atau geser di layar sentuh.</li>

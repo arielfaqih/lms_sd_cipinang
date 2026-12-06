@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorium Uji Benda</title>
+<style>
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#eff6ff;color:#1c1917}
+  .app{display:flex;height:100%;padding:10px;box-sizing:border-box;gap:10px}
+  .kiri{flex:1.3;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .benda{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+  .benda button{font:inherit;border:3px solid #bfdbfe;background:#fff;border-radius:14px;padding:2px;cursor:pointer;font-size:clamp(22px,3.6vw,34px);line-height:1.3}
+  .benda button.aktif{border-color:#2563eb;background:#dbeafe}
+  .meja{flex:1;min-height:0;background:linear-gradient(#fff 70%,#fde68a 70%);border:3px solid #bfdbfe;border-radius:22px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .obj{font-size:clamp(70px,14vw,130px);line-height:1;transition:transform .5s cubic-bezier(.3,1.6,.5,1),filter .5s;position:relative;z-index:1}
+  .nama{position:absolute;top:8px;left:0;right:0;text-align:center;font-weight:800;font-size:clamp(15px,2.3vw,21px);color:#1d4ed8}
+  .efek{position:absolute;font-size:clamp(28px,5vw,46px);pointer-events:none;z-index:2}
+  .cahaya{position:absolute;left:0;top:44%;height:16%;width:100%;background:linear-gradient(90deg,rgba(250,204,21,.85),rgba(250,204,21,.25));transform-origin:left;transform:scaleX(0);transition:transform .6s;z-index:0}
+  .layar{position:absolute;right:10px;top:30%;width:14px;height:40%;border-radius:6px;background:#cbd5e1;transition:background .5s,box-shadow .5s}
+  .layar.terang{background:#fde047;box-shadow:0 0 24px 8px #fde047}
+  .alat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .alat button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:8px 4px;cursor:pointer;font-size:clamp(12px,1.7vw,15px);background:#fff;box-shadow:0 4px 0 #93c5fd}
+  .alat button span{display:block;font-size:clamp(20px,3vw,28px)}
+  .alat button:active{transform:translateY(2px);box-shadow:0 2px 0 #93c5fd}
+  .kanan{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
+  .kartu{background:#fff;border:3px solid #bfdbfe;border-radius:18px;padding:10px 12px}
+  .kartu h3{margin:0 0 6px;font-size:clamp(14px,2vw,18px);color:#1d4ed8}
+  .hasil{font-size:clamp(13px,1.9vw,17px);line-height:1.45;min-height:3em}
+  table{width:100%;border-collapse:collapse;font-size:clamp(11px,1.5vw,14px)}
+  th,td{border-bottom:1px solid #e2e8f0;padding:4px 3px;text-align:center}
+  th:first-child,td:first-child{text-align:left}
+  td.baru{animation:kedip .8s}
+  @keyframes kedip{from{background:#fef08a}to{background:transparent}}
+  @keyframes tetes{from{transform:translateY(-120px);opacity:1}to{transform:translateY(-10px);opacity:1}}
+  @keyframes serap{to{transform:scale(0);opacity:0}}
+  @keyframes gelinding{0%{transform:translate(0,0)}100%{transform:translate(60px,30px);opacity:0}}
+  @media (max-width:520px){.app{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){.obj,.cahaya{transition:none}td.baru{animation:none}}
+</style></head>
+<body><div class="app">
+  <div class="kiri">
+    <div class="benda" id="benda"></div>
+    <div class="meja" id="meja"><div class="nama" id="nama"></div><div class="cahaya" id="sinar"></div><div class="layar" id="layar"></div><div class="obj" id="obj"></div></div>
+    <div class="alat">
+      <button data-u="tekan"><span>👆</span>Tekan</button>
+      <button data-u="tekuk"><span>🤏</span>Tekuk</button>
+      <button data-u="sinar"><span>🔦</span>Sinari</button>
+      <button data-u="air"><span>💧</span>Tetesi air</button>
+    </div>
+  </div>
+  <div class="kanan">
+    <div class="kartu"><h3>🔬 Hasil pengamatan</h3><div class="hasil" id="hasil">Pilih benda di atas, lalu uji dengan alat di bawahnya.</div></div>
+    <div class="kartu"><h3>📋 Tabel sifat benda</h3>
+      <table><thead><tr><th>Benda (bahan)</th><th>Keras?</th><th>Lentur?</th><th>Tembus cahaya?</th><th>Menyerap air?</th></tr></thead><tbody id="tabel"></tbody></table>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i);};
+  // [emoji, nama, bahan, keras, lentur, tembus cahaya, menyerap air]
+  var B=[
+    ['🥄','Sendok','logam',1,0,0,0],
+    ['🪵','Balok kayu','kayu',1,0,0,0],
+    ['🎈','Balon','karet',0,1,0,0],
+    ['🧸','Boneka','kain',0,1,0,1],
+    ['📄','Kertas','kertas',0,1,0,1],
+    ['🥛','Gelas','kaca',1,0,1,0],
+    ['🧽','Spons','spons',0,1,0,1],
+    ['🪨','Batu','batu',1,0,0,0]
+  ];
+  var pilih=0,catat=B.map(function(){return {};}),sibuk=false;
+  var KOL=['tekan','tekuk','sinar','air'];
+  B.forEach(function(b,i){var t=document.createElement('button');t.textContent=b[0];t.title=b[1];t.onclick=function(){if(sibuk)return;pilih=i;tampil();$('hasil').innerHTML='Benda: <b>'+b[1]+'</b>, terbuat dari <b>'+b[2]+'</b>. Ayo uji sifatnya!';};$('benda').appendChild(t);});
+  function tampil(){var b=B[pilih];$('obj').textContent=b[0];$('nama').textContent=b[1]+' ('+b[2]+')';$('obj').style.transform='';$('obj').style.filter='';
+    [].forEach.call($('benda').children,function(t,i){t.classList.toggle('aktif',i===pilih);});$('sinar').style.transform='scaleX(0)';$('layar').classList.remove('terang');tabel();}
+  function tabel(baru){$('tabel').innerHTML=B.map(function(b,i){var c=catat[i];return '<tr><td>'+b[0]+' '+b[1]+' <small>('+b[2]+')</small></td>'+KOL.map(function(k,j){var v=c[k];var isi=v===undefined?'·':(v?'✅ ya':'❌ tidak');return '<td'+(baru&&i===pilih&&baru===k?' class="baru"':'')+'>'+isi+'</td>';}).join('')+'</tr>';}).join('');}
+  function efek(teks,css,durasi){var e=document.createElement('span');e.className='efek';e.textContent=teks;for(var k in css)e.style[k]=css[k];$('meja').appendChild(e);setTimeout(function(){e.remove();},durasi||1200);return e;}
+  function uji(u){if(sibuk)return;sibuk=true;var b=B[pilih],o=$('obj'),pesan;tampil();
+    if(u==='tekan'){efek('👆',{top:'18%',left:'calc(50% - 20px)'},900);
+      o.style.transform=b[3]?'scale(1.02,.98)':'scale(1.25,.6)';
+      pesan=b[3]?'Ditekan tetap <b>keras</b>, bentuknya tidak berubah. '+b[1]+' adalah benda <b>keras</b>.':'Ditekan langsung <b>penyok</b>, lalu kembali lagi. '+b[1]+' adalah benda <b>lunak</b>.';
+      setTimeout(function(){o.style.transform='';},700);catat[pilih].tekan=b[3];}
+    if(u==='tekuk'){efek('🤏',{top:'18%',left:'calc(50% - 20px)'},900);
+      o.style.transform=b[4]?'rotate(-25deg) skewX(25deg)':'rotate(-4deg)';
+      pesan=b[4]?'Bisa <b>ditekuk</b>! '+b[1]+' bersifat <b>lentur</b>.':b[2]==='kaca'?'Kaca tidak bisa ditekuk dan <b>mudah pecah</b> bila dipaksa. Hati-hati!':'Tidak bisa ditekuk, '+b[1]+' bersifat <b>kaku</b>.';
+      setTimeout(function(){o.style.transform='';},900);catat[pilih].tekuk=b[4];}
+    if(u==='sinar'){efek('🔦',{top:'calc(44% - 14px)',left:'6px'},1600);$('sinar').style.transform='scaleX(.5)';
+      if(b[5]){o.style.filter='drop-shadow(0 0 18px #fde047)';setTimeout(function(){$('sinar').style.transform='scaleX(1)';$('layar').classList.add('terang');},500);}
+      pesan=b[5]?'Cahaya <b>menembus</b> '+b[1].toLowerCase()+' sampai ke layar. Kaca bening bersifat <b>tembus cahaya</b>.':'Cahaya <b>terhalang</b>, layar di belakang tetap gelap. '+b[1]+' <b>tidak tembus cahaya</b>.';
+      catat[pilih].sinar=b[5];}
+    if(u==='air'){var t=efek('💧',{top:'40%',left:'calc(50% - 16px)',animation:'tetes .6s ease-in forwards'},1800);
+      setTimeout(function(){t.style.animation=b[6]?'serap .6s forwards':'gelinding .8s forwards';if(b[6])o.style.filter='brightness(.75) saturate(1.3)';},600);
+      pesan=b[6]?'Tetes air <b>meresap</b> masuk dan '+b[1].toLowerCase()+' menjadi basah. '+b[1]+' <b>menyerap air</b>.':'Tetes air <b>menggelinding</b> dan tidak masuk. '+b[1]+' <b>tidak menyerap air</b>.';
+      catat[pilih].air=b[6];}
+    $('hasil').innerHTML=pesan;tabel(u);
+    var lengkap=catat.every(function(c){return KOL.every(function(k){return c[k]!==undefined;});});
+    if(lengkap)$('hasil').innerHTML+='<br>🏆 <b>Hebat!</b> Semua benda sudah diuji. Bahan yang berbeda memiliki sifat yang berbeda. Karena itu, setiap benda dibuat dari bahan yang sesuai dengan kegunaannya.';
+    setTimeout(function(){sibuk=false;},900);}
+  [].forEach.call(document.querySelectorAll('.alat button'),function(t){t.onclick=function(){uji(t.getAttribute('data-u'));};});
+  tampil();
+})();
+</script>
+</body></html>

@@ -1,4 +1,4 @@
-// LMS Offline IPA Kelas 4–6 — server lokal
+// LMS Offline IPA Kelas 3–6 — server lokal
 'use strict';
 process.removeAllListeners('warning');
 process.on('warning', (w) => { if (w.name !== 'ExperimentalWarning') console.warn(w); });

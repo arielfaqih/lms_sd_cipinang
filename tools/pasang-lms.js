@@ -54,7 +54,7 @@ function ukuranKb(folder) {
 function daftarkan(folder) {
   const versi = (() => { try { return require(path.join(folder, 'package.json')).version; } catch (e) { return '1.0.0'; } })();
   const hapus = `"${path.join(folder, 'runtime', 'node.exe')}" "${path.join(folder, 'hapus-lms.js')}"`;
-  const nilai = [['DisplayName', 'REG_SZ', 'LMS IPAS (LMS IPA SD Kelas 4-6)'], ['DisplayVersion', 'REG_SZ', versi], ['Publisher', 'REG_SZ', 'SDN Cipinang II'],
+  const nilai = [['DisplayName', 'REG_SZ', 'LMS IPAS (LMS IPA SD Kelas 3-6)'], ['DisplayVersion', 'REG_SZ', versi], ['Publisher', 'REG_SZ', 'SDN Nyalindung 3'],
     ['DisplayIcon', 'REG_SZ', path.join(folder, 'lms.ico')], ['InstallLocation', 'REG_SZ', folder], ['UninstallString', 'REG_SZ', hapus],
     ['QuietUninstallString', 'REG_SZ', hapus + ' --diam'], ['NoModify', 'REG_DWORD', '1'], ['NoRepair', 'REG_DWORD', '1'],
     ['EstimatedSize', 'REG_DWORD', String(ukuranKb(folder))], ['InstallDate', 'REG_SZ', new Date().toISOString().slice(0, 10).replace(/-/g, '')]];
@@ -76,7 +76,7 @@ function buatPintasan(folder, desktop) {
 async function main() {
   tulis();
   tulis(`${W.tebal}${W.biru}  ==============================================${W.biasa}`);
-  tulis(`${W.tebal}     PASANG LMS IPAS  (LMS IPA SD Kelas 4-6)${W.biasa}`);
+  tulis(`${W.tebal}     PASANG LMS IPAS  (LMS IPA SD Kelas 3-6)${W.biasa}`);
   tulis(`${W.redup}     Berjalan tanpa internet${W.biasa}`);
   tulis(`${W.tebal}${W.biru}  ==============================================${W.biasa}`);
   tulis();

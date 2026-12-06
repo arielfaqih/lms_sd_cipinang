@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" font-family="Segoe UI, Arial, sans-serif">
+<style>
+.bob{animation:bob 2.4s ease-in-out infinite}
+.bob2{animation:bob 2.4s ease-in-out -1.2s infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.q{animation:q 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes q{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
+.blink{animation:blink 2s ease-in-out infinite}
+.blink2{animation:blink 2.6s ease-in-out -1s infinite}
+@keyframes blink{50%{opacity:.15}}
+.wob{animation:wob 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0%}
+.wobb{animation:wob 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.rain{animation:rain .9s linear infinite}
+.rain2{animation:rain .9s linear -.45s infinite}
+@keyframes rain{from{transform:translateY(-40px);opacity:0}20%{opacity:.9}to{transform:translateY(120px);opacity:0}}
+.drift{animation:drift 6s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(60px)}}
+.walk{animation:walk 5s ease-in-out infinite alternate}
+@keyframes walk{to{transform:translateX(150px)}}
+.eye{animation:eye 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes eye{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="900" height="540" fill="#ecfccb"/>
+<rect y="440" width="900" height="100" fill="#d6d3d1"/>
+<g transform="translate(110 90)"><circle r="46" fill="#facc15"/><g stroke="#f59e0b" stroke-width="6" stroke-linecap="round" class="blink2"><line x1="0" y1="-62" x2="0" y2="-80"/><line x1="0" y1="62" x2="0" y2="80"/><line x1="62" y1="0" x2="80" y2="0"/><line x1="-62" y1="0" x2="-80" y2="0"/><line x1="44" y1="44" x2="57" y2="57"/><line x1="-44" y1="-44" x2="-57" y2="-57"/></g></g>
+<path d="M210 330 L350 330 L335 440 L225 440Z" fill="#ea580c" stroke="#7c2d12" stroke-width="5"/><rect x="200" y="316" width="160" height="22" rx="8" fill="#c2410c" stroke="#7c2d12" stroke-width="5"/><g class="wobb"><path d="M280 318 C272 260 290 210 280 160" stroke="#16a34a" stroke-width="10" fill="none" stroke-linecap="round"/>
+<ellipse cx="240" cy="250" rx="42" ry="16" fill="#22c55e" transform="rotate(-25 240 250)"/><ellipse cx="322" cy="218" rx="42" ry="16" fill="#22c55e" transform="rotate(25 322 218)"/><ellipse cx="246" cy="180" rx="36" ry="14" fill="#22c55e" transform="rotate(-25 246 180)"/>
+<g fill="#f472b6"><circle cx="280" cy="140" r="14"/><circle cx="262" cy="154" r="14"/><circle cx="298" cy="154" r="14"/><circle cx="270" cy="128" r="12"/><circle cx="290" cy="128" r="12"/></g><circle cx="280" cy="146" r="10" fill="#facc15"/></g>
+<path d="M530 330 L670 330 L655 440 L545 440Z" fill="#ea580c" stroke="#7c2d12" stroke-width="5"/><rect x="520" y="316" width="160" height="22" rx="8" fill="#c2410c" stroke="#7c2d12" stroke-width="5"/><g class="wob"><path d="M600 318 C596 280 610 250 640 236 C660 228 670 240 668 262" stroke="#a3a335" stroke-width="10" fill="none" stroke-linecap="round"/>
+<ellipse cx="580" cy="300" rx="34" ry="12" fill="#ca8a04" transform="rotate(70 580 300)"/><ellipse cx="630" cy="290" rx="34" ry="12" fill="#a3a335" transform="rotate(-70 630 290)"/><ellipse cx="668" cy="282" rx="26" ry="11" fill="#ca8a04" transform="rotate(80 668 282)"/>
+<circle cx="668" cy="268" r="12" fill="#a8a29e"/></g>
+<g font-size="40"><text x="255" y="410">😊</text><text x="575" y="410">😢</text></g>
+<g transform="translate(440 300)"><text text-anchor="middle" font-size="60" class="bob">🤔</text></g>
+<g transform="translate(800 110)"><g class="q"><circle r="40" fill="#f97316" stroke="#fff" stroke-width="5"/><text y="17" text-anchor="middle" font-size="54" font-weight="900" fill="#fff">?</text></g></g>
+<g transform="translate(450 505)"><rect x="-235" y="-25" width="470" height="42" rx="21" fill="#334155"/><text y="7" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">Kenapa tanaman yang satu layu?</text></g>
+</svg>

@@ -1,7 +1,7 @@
 {
   "name": "lms-ipa-sdn-cipinang-ii",
   "version": "1.0.0",
-  "description": "LMS Offline IPAS (bagian IPA) Kelas 4-6 SDN Cipinang II",
+  "description": "LMS Offline IPAS (bagian IPA) Kelas 3-6 SDN Nyalindung 3",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

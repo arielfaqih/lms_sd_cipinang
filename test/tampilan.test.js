@@ -44,7 +44,7 @@ const idSubbab = (judul) => db.prepare('SELECT id FROM subbab WHERE judul = ?').
 test('semua media interaktif berjalan tanpa galat saat diklik', { skip: lewati, timeout: 240000 }, async () => {
   const dir = path.join(AKAR, 'seed', 'media');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.html'));
-  assert.ok(files.length >= 19, 'jumlah media interaktif');
+  assert.ok(files.length >= 24, 'jumlah media interaktif');
   for (const f of files) {
     const { ctx, page, galat } = await halaman();
     await page.goto('file:///' + path.join(dir, f).replace(/\\/g, '/'));

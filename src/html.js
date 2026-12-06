@@ -81,7 +81,7 @@ function page({ title, user, body, active = '', head = '', bodyClass = '', pesan
     <nav class="nav">
       ${item('home', '/', 'home', 'Beranda')}
       <p class="nav-grp">Mengajar di kelas</p>
-      ${kelasItem(4)}${kelasItem(5)}${kelasItem(6)}
+      ${kelasItem(3)}${kelasItem(4)}${kelasItem(5)}${kelasItem(6)}
       <p class="nav-grp">Menyiapkan bahan</p>
       ${item('soal', '/soal', 'quiz', 'Bank Soal')}
       ${item('media', '/media', 'media', 'Pustaka Media')}

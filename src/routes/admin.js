@@ -304,7 +304,7 @@ r.get('/pengaturan', async (req, res) => {
 
 r.post('/pengaturan', (req, res) => {
   const b = req.body;
-  db.setSetting('nama_sekolah', String(b.nama_sekolah || '').trim() || 'SDN Cipinang II');
+  db.setSetting('nama_sekolah', String(b.nama_sekolah || '').trim() || 'SDN Nyalindung 3');
   db.setSetting('sesi_menit', Math.max(10, Math.min(720, toInt(b.sesi_menit) || 120)));
   db.setSetting('hanya_jaringan_lokal', b.hanya_jaringan_lokal ? '1' : '0');
   go(res, '/admin/pengaturan', 'Pengaturan umum disimpan.');

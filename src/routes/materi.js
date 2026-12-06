@@ -51,7 +51,8 @@ r.get('/kelas/:id', (req, res) => {
   const babs = db.all('SELECT * FROM bab WHERE kelas_id = ? ORDER BY urutan, id', kelas.id);
   const subs = db.all(`SELECT s.*, (SELECT COUNT(*) FROM soal q WHERE q.subbab_id = s.id AND q.status='disetujui') AS soal
     FROM subbab s JOIN bab b ON b.id = s.bab_id WHERE b.kelas_id = ? ORDER BY s.urutan, s.id`, kelas.id);
-  const faseB = kelas.fase === 'B';
+  // Penanda ATP hanya untuk kelas 4: Fase B mencakup kelas 3 dan 4, jadi topik kelas 4 bisa saja sudah diajarkan di kelas 3.
+  const faseB = kelas.id === 4;
   const nUlang = faseB ? babs.filter((b) => b.atp_kelas === 3).length : 0;
   const body = html`
   <div class="kelas-hero k${kelas.id}">
@@ -63,7 +64,7 @@ r.get('/kelas/:id', (req, res) => {
     </div>
   </div>
   ${faseB && edit ? html`<div class="atp-box">
-    <b>Fase B mencakup kelas 3 dan 4.</b> CP tidak membagi topik per kelas; pembagiannya ditentukan oleh <b>ATP sekolah</b>.
+    <b>Fase B mencakup kelas 3 dan 4.</b> CP tidak membagi topik per kelas; pembagiannya ditentukan oleh <b>ATP sekolah</b>. Materi bawaan kelas 3 ada di menu <b>Kelas 3</b>; bila ATP sekolah Anda sudah mengajarkan sebagian topik kelas 4 di kelas 3, tandai bab itu sebagai pengulangan.
     ${nUlang ? html`Menurut ATP yang ditandai, <b>${nUlang} bab</b> sudah diajarkan di kelas 3 sehingga di kelas 4 menjadi <b>pengulangan/penguatan</b>.` : 'Saat ini semua bab ditandai diajarkan di kelas 4.'}
     ${edit ? html`Atur di kolom <b>Menurut ATP sekolah</b> pada setiap bab di bawah.` : html`<a href="/kelas/${kelas.id}?atur=1">Cocokkan dengan ATP sekolah</a> · <a href="https://guru.kemendikdasmen.go.id/kurikulum/referensi-penerapan/capaian-pembelajaran/sd-sma/ilmu-pengetahuan-alam-dan-sosial-ipas/fase-b/" target="_blank" rel="noopener">Contoh ATP resmi (butuh internet) ↗</a>`}
   </div>` : ''}

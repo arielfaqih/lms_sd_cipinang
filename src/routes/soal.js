@@ -30,7 +30,7 @@ function kunciTeks(q) {
 // ---------- F9: bank soal ----------
 r.get('/soal', (req, res) => {
   const f = {
-    kelas: [4, 5, 6].includes(toInt(req.query.kelas)) ? toInt(req.query.kelas) : 0,
+    kelas: [3, 4, 5, 6].includes(toInt(req.query.kelas)) ? toInt(req.query.kelas) : 0,
     subbab: toInt(req.query.subbab),
     jenis: JENIS_SOAL[req.query.jenis] ? req.query.jenis : '',
     status: ['draf', 'disetujui'].includes(req.query.status) ? req.query.status : '',

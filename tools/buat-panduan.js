@@ -39,7 +39,8 @@ async function tangkapLayar() {
     await p.fill('input[name=lama]', 'admin123'); await p.fill('input[name=baru]', 'sandibaru1'); await p.fill('input[name=ulang]', 'sandibaru1');
     await Promise.all([p.waitForNavigation(), p.click('form[action="/akun/sandi"] button')]);
     await p.goto(BASE + '/'); await foto('03-beranda');
-    await p.goto(BASE + '/kelas/4'); await foto('04-kelas');
+    await p.goto(BASE + '/kelas/3'); await foto('04-kelas');
+    await p.goto(BASE + '/kelas/4');
     const href = await p.locator('li.sub', { hasText: 'Jenis Gaya' }).locator('a[href^="/sajikan/"]').getAttribute('href');
     await p.goto(BASE + href + '?slide=1'); await foto('05-sajikan-pemantik', { tunggu: 1200 });
     await p.goto(BASE + href + '?slide=7'); await p.locator('section.slide:not([hidden]) [data-act=hint]').first().click(); await foto('06-sajikan-diskusi', { tunggu: 900 });

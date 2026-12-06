@@ -100,7 +100,7 @@ $bat = "@echo off`r`nchcp 65001 >nul`r`ntitle Pasang LMS IPAS`r`n`"%~dp0runtime\
 
 $versi = (Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json).version
 @"
-LMS IPAS (bagian IPA) Kelas 4-6 - versi $versi
+LMS IPAS (bagian IPA) Kelas 3-6 - versi $versi
 =================================================
 
 MEMBUKA LMS

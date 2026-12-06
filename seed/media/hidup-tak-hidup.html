@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hidup atau Tidak Hidup?</title>
+<style>
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#fff7ed;color:#1c1917}
+  .app{display:flex;height:100%;padding:10px;box-sizing:border-box;gap:10px}
+  .main{flex:1.6;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border:3px solid #fed7aa;border-radius:22px;padding:10px;position:relative;overflow:hidden}
+  .skor{position:absolute;top:8px;left:12px;font-weight:800;color:#c2410c;font-size:clamp(13px,1.8vw,17px)}
+  .no{position:absolute;top:8px;right:12px;color:#78716c;font-size:clamp(12px,1.6vw,15px)}
+  .benda{font-size:clamp(70px,14vw,140px);line-height:1;animation:bob 1.6s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.08))}
+  .nama{font-weight:800;font-size:clamp(18px,3vw,28px)}
+  .tanya{color:#57534e;font-size:clamp(13px,1.9vw,17px)}
+  .tombol{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .tombol button{font:inherit;font-weight:800;font-size:clamp(15px,2.3vw,21px);border:0;border-radius:18px;padding:12px 18px;cursor:pointer;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .1s}
+  .tombol button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .ya{background:#16a34a}.tidak{background:#78716c}
+  .umpan{min-height:3.2em;text-align:center;font-size:clamp(13px,1.9vw,17px);line-height:1.4;max-width:560px}
+  .benar{color:#15803d}.salah{color:#b91c1c}
+  .ring{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
+  .kartu{background:#fff;border:3px solid #fed7aa;border-radius:18px;padding:10px 12px}
+  .kartu h3{margin:0 0 6px;font-size:clamp(14px,2vw,18px);color:#c2410c}
+  .ciri{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .ciri div{display:flex;align-items:center;gap:6px;background:#fff7ed;border-radius:12px;padding:6px 8px;font-size:clamp(12px,1.6vw,15px);transition:background .3s,transform .3s}
+  .ciri div span{font-size:clamp(18px,2.6vw,24px)}
+  .ciri div.nyala{background:#bbf7d0;transform:scale(1.05)}
+  .kecil{font-size:clamp(12px,1.6vw,15px);color:#57534e;line-height:1.4}
+  .ulang{font:inherit;font-weight:800;border:0;border-radius:99px;padding:8px 16px;background:#ea580c;color:#fff;cursor:pointer;font-size:clamp(13px,1.8vw,16px)}
+  .bintang{position:absolute;font-size:26px;pointer-events:none;animation:terbang 1s ease-out forwards}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+  @keyframes geleng{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+  @keyframes terbang{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(1.4)}}
+  .geleng{animation:geleng .35s 2}
+  @media (max-width:520px){.app{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){.benda,.bintang,.geleng{animation:none}}
+</style></head>
+<body><div class="app">
+  <div class="main" id="main">
+    <div class="skor" id="skor">⭐ 0</div><div class="no" id="no"></div>
+    <div class="benda" id="benda"></div>
+    <div class="nama" id="nama"></div>
+    <div class="tanya">Menurutmu, ini makhluk hidup atau bukan?</div>
+    <div class="tombol" id="tombol">
+      <button class="ya" data-j="1">🌱 Makhluk hidup</button>
+      <button class="tidak" data-j="0">🪨 Benda tak hidup</button>
+    </div>
+    <div class="umpan" id="umpan"></div>
+    <button class="ulang" id="ulang" hidden>🔁 Main lagi</button>
+  </div>
+  <div class="ring">
+    <div class="kartu"><h3>Ciri-ciri makhluk hidup</h3>
+      <div class="ciri" id="ciri">
+        <div data-c="napas"><span>🫁</span>Bernapas</div>
+        <div data-c="makan"><span>🍽️</span>Makan dan minum</div>
+        <div data-c="tumbuh"><span>📏</span>Tumbuh</div>
+        <div data-c="gerak"><span>🏃</span>Bergerak</div>
+        <div data-c="biak"><span>🥚</span>Berkembang biak</div>
+        <div data-c="peka"><span>👀</span>Peka rangsang</div>
+      </div>
+    </div>
+    <div class="kartu kecil">💡 <b>Ingat:</b> benda yang <b>bisa bergerak belum tentu hidup</b>. Robot mainan dan mobil bergerak karena baterai atau bensin, tetapi tidak makan, tidak tumbuh, dan tidak berkembang biak.</div>
+  </div>
+</div>
+<script>
+(function(){
+  // [emoji, nama, hidup?, penjelasan, ciri yang ditonjolkan]
+  var DATA=[
+    ['🐱','Kucing',1,'Kucing bernapas, makan, tumbuh dari anak kucing, dan bisa beranak.',['napas','makan','tumbuh','biak']],
+    ['🪨','Batu',0,'Batu tidak bernapas, tidak makan, dan tidak tumbuh. Batu itu benda tak hidup.',[]],
+    ['🌻','Bunga matahari',1,'Bunga matahari tumbuh tinggi, menghadap ke arah cahaya, dan menghasilkan biji.',['tumbuh','peka','biak']],
+    ['🤖','Robot mainan',0,'Robot mainan bisa berjalan karena baterai, tetapi tidak makan, tidak tumbuh, dan tidak berkembang biak.',[]],
+    ['🐟','Ikan',1,'Ikan bernapas dengan insang, berenang, makan, dan bertelur.',['napas','gerak','makan','biak']],
+    ['☁️','Awan',0,'Awan bergerak karena tertiup angin, tetapi awan tidak bernapas dan tidak makan.',[]],
+    ['🐜','Semut',1,'Semut berjalan mencari makanan dan cepat merasakan gula di dekatnya.',['gerak','makan','peka']],
+    ['🚗','Mobil',0,'Mobil bergerak karena mesin dan bensin, bukan karena makan. Mobil tidak tumbuh.',[]],
+    ['🍄','Jamur',1,'Jamur tumbuh dari kecil menjadi besar dan berkembang biak dengan spora.',['tumbuh','biak']],
+    ['⚽','Bola',0,'Bola bergerak hanya jika ditendang. Bola tidak bernapas dan tidak tumbuh.',[]],
+    ['🐔','Ayam',1,'Ayam bernapas, makan biji-bijian, dan bertelur.',['napas','makan','biak']],
+    ['🪑','Kursi kayu',0,'Kayunya dulu berasal dari pohon, tetapi kursi kayu sudah tidak hidup: tidak tumbuh dan tidak bernapas.',[]],
+    ['🌵','Kaktus',1,'Kaktus menyerap air, tumbuh perlahan, dan bisa berbunga.',['makan','tumbuh','biak']],
+    ['🧸','Boneka',0,'Boneka terlihat seperti hewan, tetapi tidak bernapas, tidak makan, dan tidak tumbuh.',[]]
+  ];
+  var urut,ke,skor,boleh,$=function(i){return document.getElementById(i);};
+  function acak(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function nyalakan(cs){[].forEach.call($('ciri').children,function(d){d.classList.toggle('nyala',cs.indexOf(d.getAttribute('data-c'))>=0);});}
+  function mulai(){urut=acak(DATA).slice(0,10);ke=0;skor=0;$('ulang').hidden=true;$('tombol').hidden=false;tampil();}
+  function tampil(){var d=urut[ke];boleh=true;$('benda').textContent=d[0];$('nama').textContent=d[1];$('no').textContent='Soal '+(ke+1)+' dari '+urut.length;$('skor').textContent='⭐ '+skor;$('umpan').textContent='';nyalakan([]);}
+  function bintang(){var m=$('main'),r=m.getBoundingClientRect();for(var i=0;i<8;i++){var s=document.createElement('span');s.className='bintang';s.textContent=['⭐','✨','🌟'][i%3];s.style.left=(r.width/2-13)+'px';s.style.top=(r.height/2-60)+'px';var a=i/8*Math.PI*2;s.style.setProperty('--x',Math.cos(a)*120+'px');s.style.setProperty('--y',Math.sin(a)*90+'px');m.appendChild(s);setTimeout(function(x){return function(){x.remove();};}(s),1000);}}
+  function jawab(j){if(!boleh)return;boleh=false;var d=urut[ke],benar=j===d[2];
+    if(benar){skor++;bintang();}else{$('benda').classList.add('geleng');setTimeout(function(){$('benda').classList.remove('geleng');},750);}
+    $('skor').textContent='⭐ '+skor;nyalakan(d[4]);
+    $('umpan').innerHTML='<b class="'+(benar?'benar':'salah')+'">'+(benar?'Hebat, benar! ':'Hampir! ')+'</b>'+d[1]+' adalah <b>'+(d[2]?'makhluk hidup':'benda tak hidup')+'</b>. '+d[3];
+    setTimeout(function(){ke++;if(ke<urut.length)tampil();else selesai();},benar?2600:3600);}
+  function selesai(){$('benda').textContent=skor>=8?'🏆':skor>=5?'😊':'💪';$('nama').textContent='Skor kamu: '+skor+' dari '+urut.length;$('no').textContent='';$('tombol').hidden=true;nyalakan([]);
+    $('umpan').innerHTML=skor>=8?'Luar biasa! Kamu sudah pandai membedakan makhluk hidup dan benda tak hidup.':'Bagus! Coba lagi dan perhatikan ciri-ciri makhluk hidup di sebelah kanan.';$('ulang').hidden=false;if(skor>=8)bintang();}
+  [].forEach.call(document.querySelectorAll('#tombol button'),function(b){b.onclick=function(){jawab(+b.getAttribute('data-j'));};});
+  $('ulang').onclick=mulai;mulai();
+})();
+</script>
+</body></html>

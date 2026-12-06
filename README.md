@@ -1,4 +1,4 @@
-# LMS Offline IPAS (bagian IPA) Kelas 4–6 · SDN Cipinang II
+# LMS Offline IPAS (bagian IPA) Kelas 3–6 · SDN Nyalindung 3
 
 LMS lokal untuk guru IPAS: menyajikan materi tanpa internet, membuat soal dengan AI (Gemini), dan mengelola bank soal.
 

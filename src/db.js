@@ -129,6 +129,7 @@ function open() {
   // NULL = diajarkan di kelas bab itu sendiri; mis. 3 = sudah diajarkan di kelas 3 (pengulangan di kelas 4).
   if (!db.prepare('PRAGMA table_info(bab)').all().some((c) => c.name === 'atp_kelas')) db.exec('ALTER TABLE bab ADD COLUMN atp_kelas INTEGER');
   const k = db.prepare('INSERT OR IGNORE INTO kelas (id, nama, fase) VALUES (?, ?, ?)');
+  k.run(3, 'Kelas 3', 'B');
   k.run(4, 'Kelas 4', 'B');
   k.run(5, 'Kelas 5', 'C');
   k.run(6, 'Kelas 6', 'C');
@@ -152,7 +153,7 @@ function tx(fn) {
 
 // ---- Pengaturan ----
 const DEFAULT_SETTINGS = {
-  nama_sekolah: 'SDN Cipinang II',
+  nama_sekolah: 'SDN Nyalindung 3',
   gemini_api_key: '',
   gemini_model: 'gemini-flash-latest',
   ai_batas_harian: '20',

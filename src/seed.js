@@ -10,8 +10,9 @@ const db = require('./db');
 const { JENIS_KOMPONEN, isiBawaan } = require('./html');
 
 const SEED_MEDIA = path.join(__dirname, '..', 'seed', 'media');
-const MATERI_VERSI = '6';
+const MATERI_VERSI = '7';
 const { MATERI } = require('./materi-lengkap');
+const { BAB_KELAS3 } = require('./materi-kelas3');
 
 // Tujuan pembelajaran per subbab. "lama" disimpan agar instalasi yang sudah berjalan
 // bisa diperbarui otomatis tanpa menimpa tujuan yang sudah diubah guru.
@@ -244,6 +245,14 @@ function materiRevolusi(m) {
   };
 }
 
+// Kelas 3 (Fase B): kerangka bab dan subbab; isinya diisi isiMateriLengkap() dari materi-kelas3.js.
+function seedKelas3() {
+  BAB_KELAS3.forEach((b, i) => {
+    const id = bab(3, b.judul, i + 1);
+    b.subbab.forEach(([judul, tujuan], j) => subbabKosong(id, judul, j + 1, tujuan));
+  });
+}
+
 function seedKelas4(m) {
   const b1 = bab(4, 'Pancaindra', 1);
   subbabKosong(b1, 'Bentuk dan Fungsi Pancaindra', 1, TUJUAN.pancaindra.baru);
@@ -442,6 +451,7 @@ function seedIfEmpty() {
       animRotasi: tambahMedia('rotasi-bumi.html', 'Simulasi rotasi Bumi', 'animasi', 'text/html'),
     };
     Object.assign(m, mediaV3());
+    seedKelas3();
     seedKelas4(m);
     seedKelas5(m);
     seedKelas6(m);
@@ -450,14 +460,15 @@ function seedIfEmpty() {
     pasangPemantik([]);
     db.setSetting('materi_versi', MATERI_VERSI);
   });
-  console.log('  Materi bawaan dimuat: 19 subbab terisi lengkap dengan media interaktif dan soal.');
+  console.log(`  Materi bawaan dimuat: ${db.get('SELECT COUNT(*) AS n FROM subbab').n} subbab (kelas 3–6) terisi lengkap dengan media interaktif dan soal.`);
 }
 
 // Versi 5: isi lengkap (9 layar + soal) untuk 14 subbab yang sebelumnya masih kerangka.
 // Hanya diisi bila subbab itu masih kerangka bawaan: belum punya soal, belum ada kegiatan,
 // teksnya masih bawaan, dan medianya (bila ada) hanya media interaktif bawaan.
-function isiMateriLengkap(log) {
+function isiMateriLengkap(log, hanyaKelas) {
   for (const mt of MATERI) {
+    if (hanyaKelas && mt.kelas !== hanyaKelas) continue;
     const s = db.get(`SELECT s.* FROM subbab s JOIN bab b ON b.id = s.bab_id WHERE b.kelas_id = ? AND s.judul = ?`, mt.kelas, mt.judul);
     if (!s || db.get('SELECT COUNT(*) AS n FROM soal WHERE subbab_id = ?', s.id).n) continue;
     const mi = MEDIA_INTERAKTIF.find((x) => x[0] === mt.kelas && x[1] === mt.judul);
@@ -500,6 +511,11 @@ function segarkanMediaContoh(log) {
 // Versi 4: media interaktif HTML5 untuk setiap subbab yang belum punya simulasi.
 // Media masuk ke Pustaka Media dan dipasang pada layar "Penjelasan Konsep" pertama yang belum bermedia.
 const MEDIA_INTERAKTIF = [
+  [3, 'Ciri-ciri Makhluk Hidup', 'hidup-tak-hidup.html', 'Permainan: hidup atau tidak hidup?'],
+  [3, 'Bagian Tubuh Tumbuhan dan Fungsinya', 'tanaman-ajaib.html', 'Tanaman ajaib: bagian tumbuhan dan fungsinya'],
+  [3, 'Bagian Tubuh Hewan dan Fungsinya', 'hewan-lucu.html', 'Kenali tubuh hewan: kaki, sayap, sirip, paruh'],
+  [3, 'Sifat Benda dan Bahan Penyusunnya', 'uji-benda.html', 'Laboratorium uji benda'],
+  [3, 'Cuaca dan Pengaruhnya bagi Kehidupan', 'cuaca-hari-ini.html', 'Cuaca hari ini: pilih cuaca dan pakaian'],
   [4, 'Bentuk dan Fungsi Pancaindra', 'pancaindra.html', 'Jelajah pancaindra (interaktif)'],
   [4, 'Siklus Hidup Hewan', 'siklus-hidup.html', 'Siklus hidup kupu-kupu, katak, belalang, dan ayam'],
   [4, 'Pelestarian Makhluk Hidup', 'pelestarian-makhluk-hidup.html', 'Permainan: melestarikan atau mengancam?'],
@@ -515,8 +531,9 @@ const MEDIA_INTERAKTIF = [
   [6, 'Energi Alternatif', 'energi-alternatif.html', 'Simulasi energi alternatif: surya, angin, air, biogas'],
   [6, 'Sistem Tata Surya', 'tata-surya.html', 'Jelajah tata surya dan urutan planet'],
 ];
-function pasangMediaInteraktif(log) {
+function pasangMediaInteraktif(log, hanyaKelas) {
   for (const [kelas, judulSub, file, judulMedia] of MEDIA_INTERAKTIF) {
+    if (hanyaKelas && kelas !== hanyaKelas) continue;
     const ada = db.get('SELECT id FROM media WHERE file = ?', `contoh-${file}`);
     const mediaId = ada ? ada.id : tambahMedia(file, judulMedia, 'animasi', 'text/html');
     if (!ada) log.push('media');
@@ -533,6 +550,11 @@ function pasangMediaInteraktif(log) {
 // Versi 6: ilustrasi beranimasi untuk layar Pemantik yang masih berupa teks saja.
 // Dipasang hanya pada layar Pemantik yang belum diberi media (pilihan guru tidak ditimpa).
 const PEMANTIK = [
+  [3, 'Ciri-ciri Makhluk Hidup', 'pemantik-robot-mainan.svg', 'Pemantik: robot mainan bisa berjalan'],
+  [3, 'Bagian Tubuh Tumbuhan dan Fungsinya', 'pemantik-tanaman-layu.svg', 'Pemantik: tanaman yang layu'],
+  [3, 'Bagian Tubuh Hewan dan Fungsinya', 'pemantik-bebek-ayam.svg', 'Pemantik: bebek berenang, ayam tidak'],
+  [3, 'Sifat Benda dan Bahan Penyusunnya', 'pemantik-payung-kertas.svg', 'Pemantik: payung dari kertas?'],
+  [3, 'Cuaca dan Pengaruhnya bagi Kehidupan', 'pemantik-jemuran-hujan.svg', 'Pemantik: jemuran dan langit mendung'],
   [4, 'Bentuk dan Fungsi Pancaindra', 'pemantik-kotak-misteri.svg', 'Pemantik: kotak misteri'],
   [4, 'Siklus Hidup Hewan', 'pemantik-ulat-kupu.svg', 'Pemantik: dari ulat menjadi kupu-kupu?'],
   [4, 'Pelestarian Makhluk Hidup', 'pemantik-kunang-kunang.svg', 'Pemantik: kunang-kunang dulu dan sekarang'],
@@ -548,8 +570,9 @@ const PEMANTIK = [
   [6, 'Energi Alternatif', 'pemantik-desa-terang.svg', 'Pemantik: desa tanpa listrik PLN'],
   [6, 'Sistem Tata Surya', 'pemantik-bintang-kejora.svg', 'Pemantik: bintang kejora'],
 ];
-function pasangPemantik(log) {
+function pasangPemantik(log, hanyaKelas) {
   for (const [kelas, judulSub, file, judulMedia] of PEMANTIK) {
+    if (hanyaKelas && kelas !== hanyaKelas) continue;
     const ada = db.get('SELECT id FROM media WHERE file = ?', `contoh-${file}`);
     const mediaId = ada ? ada.id : tambahMedia(file, judulMedia, 'gambar', 'image/svg+xml');
     const s = db.get(`SELECT s.id FROM subbab s JOIN bab b ON b.id = s.bab_id WHERE b.kelas_id = ? AND s.judul = ?`, kelas, judulSub);
@@ -575,11 +598,25 @@ function perbaruiMateri() {
     if (versi < 4) pasangMediaInteraktif(log);
     if (versi < 5) isiMateriLengkap(log);
     if (versi < 6) pasangPemantik(log);
+    if (versi < 7) perbaruiKeV7(log);
     segarkanMediaContoh(log);
     db.setSetting('materi_versi', MATERI_VERSI);
   });
   const hit = (k) => log.filter((x) => x === k).length;
-  console.log(`  Materi bawaan diperbarui ke versi ${MATERI_VERSI} (CP 046/2025): ${hit('tujuan')} tujuan, ${hit('refleksi')} layar Refleksi, ${hit('peredaran darah') + hit('isi lengkap')} subbab baru/diisi, ${hit('materi lengkap')} subbab kerangka diisi lengkap, ${hit('media')} media interaktif baru (${hit('dipasang')} dipasang), ${hit('pemantik')} ilustrasi pemantik dipasang, ${hit('media disegarkan')} berkas media contoh diperbarui.`);
+  console.log(`  Materi bawaan diperbarui ke versi ${MATERI_VERSI} (CP 046/2025): ${hit('tujuan')} tujuan, ${hit('refleksi')} layar Refleksi, ${hit('peredaran darah') + hit('isi lengkap')} subbab baru/diisi, ${hit('materi lengkap')} subbab kerangka diisi lengkap, ${hit('media')} media interaktif baru (${hit('dipasang')} dipasang), ${hit('pemantik')} ilustrasi pemantik dipasang, ${hit('kelas 3')} materi kelas 3 ditambahkan, ${hit('media disegarkan')} berkas media contoh diperbarui.`);
+}
+
+// Versi 7: materi Kelas 3 (Fase B) beserta media interaktif dan ilustrasi pemantiknya,
+// serta nama sekolah bawaan diganti menjadi SDN Nyalindung 3 (hanya bila masih nama bawaan lama).
+function perbaruiKeV7(log) {
+  if (!db.get('SELECT id FROM bab WHERE kelas_id = 3')) {
+    seedKelas3();
+    pasangMediaInteraktif(log, 3);
+    isiMateriLengkap(log, 3);
+    pasangPemantik(log, 3);
+    log.push('kelas 3');
+  }
+  db.run(`UPDATE settings SET value = 'SDN Nyalindung 3' WHERE key = 'nama_sekolah' AND value = 'SDN Cipinang II'`);
 }
 
 // Versi 3: isi lengkap Sistem Peredaran Darah (kelas 5) dan Revolusi Bumi dan Musim (kelas 6),

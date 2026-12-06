@@ -101,9 +101,9 @@ namespace LmsIpas
             using (RegistryKey k = Registry.CurrentUser.CreateSubKey(KUNCI_UNINSTALL))
             {
                 string hapus = "\"" + Path.Combine(folder, "runtime", "node.exe") + "\" \"" + Path.Combine(folder, "hapus-lms.js") + "\"";
-                k.SetValue("DisplayName", NAMA + " (LMS IPA SD Kelas 4-6)");
+                k.SetValue("DisplayName", NAMA + " (LMS IPA SD Kelas 3-6)");
                 k.SetValue("DisplayVersion", Versi(folder));
-                k.SetValue("Publisher", "SDN Cipinang II");
+                k.SetValue("Publisher", "SDN Nyalindung 3");
                 k.SetValue("DisplayIcon", Path.Combine(folder, "lms.ico"));
                 k.SetValue("InstallLocation", folder);
                 k.SetValue("UninstallString", hapus);
@@ -282,7 +282,7 @@ namespace LmsIpas
             lblJudul = new Label { Text = "Pasang LMS IPAS", Font = new Font("Segoe UI Semibold", 17f), ForeColor = Color.White, AutoSize = true, Location = new Point(102, 20), BackColor = Color.Transparent };
             lblSub = new Label
             {
-                Text = "LMS IPA SD Kelas 4–6 · berjalan tanpa internet",
+                Text = "LMS IPA SD Kelas 3–6 · berjalan tanpa internet",
                 Font = new Font("Segoe UI", 10f), ForeColor = Color.FromArgb(215, 240, 236), AutoSize = true, Location = new Point(104, 58), BackColor = Color.Transparent
             };
             kepala.Controls.Add(logo); kepala.Controls.Add(lblJudul); kepala.Controls.Add(lblSub);

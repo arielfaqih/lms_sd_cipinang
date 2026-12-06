@@ -1,4 +1,4 @@
-# LMS Offline IPAS (bagian IPA) Kelas 4–6 · SDN Cipinang II
+# LMS Offline IPAS (bagian IPA) Kelas 3–6 · SDN Nyalindung 3
 
 > **Tentang nama.** Di SD kelas 3–6, mata pelajarannya adalah **IPAS** (Ilmu Pengetahuan Alam dan Sosial). LMS ini memuat **bagian IPA** dari CP IPAS (Keputusan Kepala BSKAP No. 046/H/KR/2025). Topik IPS dari CP (peta, sejarah, budaya, ekonomi) belum disertakan.
 
@@ -79,7 +79,7 @@ Paket ZIP dipilih sebagai cara utama karena **Smart App Control** di Windows 11 
 ![Halaman masuk dengan kode QR](docs/gambar/01-masuk-dan-qr.png)
 
 ### 3.2 Beranda
-Pilih **Kelas 4, 5, atau 6**. Tombol **Lanjutkan materi terakhir** membuka layar terakhir yang Anda tayangkan. Indikator di kanan atas menunjukkan apakah **Buat Soal AI** sedang bisa dipakai (online) atau tidak (offline).
+Pilih **Kelas 3, 4, 5, atau 6**. Tombol **Lanjutkan materi terakhir** membuka layar terakhir yang Anda tayangkan. Indikator di kanan atas menunjukkan apakah **Buat Soal AI** sedang bisa dipakai (online) atau tidak (offline).
 
 ![Beranda guru](docs/gambar/02-beranda.png)
 

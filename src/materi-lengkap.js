@@ -412,4 +412,5 @@ const MATERI = [
   ] },
 ];
 
-module.exports = { MATERI };
+// Kelas 3 (Fase B) ditulis di berkas terpisah agar mudah dirawat.
+module.exports = { MATERI: [...require('./materi-kelas3').MATERI_KELAS3, ...MATERI] };
