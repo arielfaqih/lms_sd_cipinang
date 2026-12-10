@@ -15,6 +15,17 @@ function berkasThumb(m) {
 
 const url = (f) => '/berkas/' + encodeURIComponent(f);
 
+// Alamat gambar thumbnail. Media bawaan (contoh-*) selalu punya cadangan langsung dari
+// seed/media/thumb, jadi thumbnail tetap tampil walau berkas salinannya belum ada di folder data.
+const SEED_THUMB = path.join(__dirname, '..', 'seed', 'media', 'thumb');
+function alamatThumb(m) {
+  const tb = berkasThumb(m);
+  if (tb) return url(tb) + '?v=' + (m.ukuran || 0);
+  if (m.jenis !== 'animasi' || !/^contoh-.+\.html?$/i.test(m.file || '')) return null;
+  const nama = m.file.slice('contoh-'.length).replace(/\.html?$/i, '.jpg');
+  return fs.existsSync(path.join(SEED_THUMB, nama)) ? '/thumb-bawaan/' + encodeURIComponent(nama) : null;
+}
+
 function renderMedia(m, { ringkas = false } = {}) {
   if (!m) return '';
   const alt = m.judul || '';
@@ -94,10 +105,10 @@ function thumb(m) {
   if (!m) return '';
   if (m.jenis === 'gambar' || (m.jenis === 'animasi' && /\.gif$/i.test(m.file))) return html`<img src="${url(m.file)}" alt="" loading="lazy">`;
   if (m.jenis === 'video') return html`<video src="${url(m.file)}#t=1" preload="metadata" muted playsinline></video>`;
-  const tb = berkasThumb(m);
-  if (tb) return html`<img class="thumb-shot" src="${url(tb)}?v=${m.ukuran || 0}" alt="" loading="lazy">`;
+  const tb = alamatThumb(m);
+  if (tb) return html`<img class="thumb-shot" src="${tb}" alt="" loading="lazy">`;
   const label = { audio: '♪ Audio', animasi: '✦ Interaktif', pdf: 'PDF', ppt: 'PPT' }[m.jenis] || '?';
   return html`<span class="thumb-label t-${m.jenis}">${label}</span>`;
 }
 
-module.exports = { renderMedia, renderFigure, thumb, url, berkasThumb };
+module.exports = { renderMedia, renderFigure, thumb, url, berkasThumb, SEED_THUMB };

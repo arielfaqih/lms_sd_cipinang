@@ -6,11 +6,20 @@ const db = require('../db');
 const auth = require('../auth');
 const net = require('../net');
 const ai = require('../ai');
+const demo = require('../demo');
 const { html, raw, page, pageHead, icon, JENIS_KOMPONEN, JUMLAH_TEMPLAT } = require('../html');
 
 const r = express.Router();
 
 async function alamatBlok(req) {
+  if (demo.AKTIF) {
+    // Versi online: tampilkan alamat publik situs ini
+    const proto = String(req.get('x-forwarded-proto') || req.protocol).split(',')[0];
+    const url = `${proto}://${req.get('host')}`;
+    const svg = await QRCode.toString(url, { type: 'svg', margin: 1, width: 180 });
+    return html`<div class="qr-list"><figure class="qr"><div class="qr-img">${raw(svg)}</div><figcaption><b>${url}</b><small>Alamat versi demo online</small></figcaption></figure></div>
+      <p class="muted small">Pindai dengan kamera HP untuk mencoba tampilan HP dan remote presentasi. Di versi sekolah, alamatnya memakai Wi-Fi sekolah tanpa internet.</p>`;
+  }
   const port = req.app.locals.PORT;
   const addrs = net.alamatTerbaik(req.hostname);
   if (!addrs.length) return html`<p class="muted">Laptop ini belum terhubung ke Wi-Fi/LAN. Hubungkan ke router atau nyalakan hotspot laptop, lalu muat ulang halaman ini.</p>`;
@@ -40,14 +49,24 @@ r.get('/masuk', async (req, res) => {
       </form>
       <p class="login-help">Lupa kata sandi? Minta Admin sekolah untuk meresetnya.</p>
     </section>
-    <section class="card">
+    ${demo.AKTIF ? html`<section class="card demo-coba">
+      <h2>${icon('spark')}Coba langsung, tanpa daftar</h2>
+      <p>Ini versi demo online LMS IPAS. Pilih salah satu untuk masuk dengan sekali klik:</p>
+      <form method="post" action="/masuk-demo" class="demo-tombol">
+        <input type="hidden" name="lanjut" value="${lanjut}">
+        <button class="btn primary big" name="peran" value="guru">Coba sebagai Guru</button>
+        <button class="btn big" name="peran" value="admin">Coba sebagai Admin</button>
+      </form>
+      <p class="muted small">Atau ketik manual: <b>guru</b> / <b>guru123</b>, atau <b>admin</b> / <b>admin123</b>.</p>
+    </section>` : ''}
+    ${demo.AKTIF ? '' : html`<section class="card">
       <h2>${icon('wifi')}Buka dari HP atau smartboard</h2>
       <ol class="steps-mini">
         <li>Sambungkan perangkat ke <b>Wi-Fi sekolah</b> yang sama dengan laptop ini.</li>
         <li>Pindai kode QR di bawah dengan kamera HP, atau ketik alamatnya di browser.</li>
       </ol>
       ${await alamatBlok(req)}
-    </section>
+    </section>`}
   </div>`;
   res.send(page({ title: 'Masuk', user: null, body, galat: req.query.galat || '', pesan: req.query.pesan || '', bodyClass: 'is-login' }));
 });
@@ -64,6 +83,17 @@ r.post('/masuk', (req, res) => {
   if (!u.aktif) return back('Akun ini dinonaktifkan. Hubungi admin.');
   th.reset();
   auth.createSession(res, u.id);
+  res.redirect(lanjut.startsWith('/') && !lanjut.startsWith('//') ? lanjut : '/');
+});
+
+// Mode demo: masuk sekali klik dengan akun contoh
+r.post('/masuk-demo', (req, res) => {
+  if (!demo.AKTIF) return res.redirect('/masuk');
+  const peran = req.body.peran === 'admin' ? 'admin' : 'guru';
+  const u = db.get('SELECT * FROM users WHERE username = ? AND aktif = 1', peran);
+  if (!u) return res.redirect('/masuk?galat=' + encodeURIComponent('Akun demo tidak tersedia.'));
+  auth.createSession(res, u.id);
+  const lanjut = String(req.body.lanjut || '/');
   res.redirect(lanjut.startsWith('/') && !lanjut.startsWith('//') ? lanjut : '/');
 });
 

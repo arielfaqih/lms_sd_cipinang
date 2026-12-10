@@ -15,6 +15,8 @@ const VERSI = require('./package.json').version;
 
 db.open();
 require('./src/seed').seedIfEmpty();
+const demo = require('./src/demo');
+demo.siapkan();
 
 const app = express();
 app.disable('x-powered-by');
@@ -30,6 +32,8 @@ app.use((req, res, next) => {
 
 // Aset statis (semua lokal, tanpa CDN)
 app.use('/static', express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
+// Thumbnail media interaktif bawaan (cadangan bila salinan di folder data belum ada)
+app.use('/thumb-bawaan', express.static(path.join(__dirname, 'seed', 'media', 'thumb'), { maxAge: '1h' }));
 
 // Berkas media. Animasi HTML dan SVG dijalankan dalam sandbox agar aman.
 app.use('/berkas', auth.loadUser, (req, res, next) => {
@@ -41,6 +45,7 @@ app.use('/berkas', auth.loadUser, (req, res, next) => {
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 app.use(express.json({ limit: '5mb' }));
 app.use(auth.loadUser);
+app.use(demo.lindungi);
 
 app.use(require('./src/routes/umum'));
 app.use(auth.requireLogin);

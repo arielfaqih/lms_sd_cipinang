@@ -1,0 +1,17 @@
+# Konfigurasi versi demo online di Render.com (gratis).
+# Pakai: render.com -> New -> Blueprint -> pilih repositori ini. Atau klik tombol "Deploy to Render" di README.
+# Catatan versi gratis: server tidur bila 15 menit tidak dibuka (bangun lagi sekitar 1 menit),
+# dan data kembali ke materi bawaan setiap server dimulai ulang.
+services:
+  - type: web
+    name: lms-ipas
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /masuk
+    envVars:
+      - key: NODE_VERSION
+        value: "22.14.0"
+      - key: LMS_DEMO
+        value: "1"

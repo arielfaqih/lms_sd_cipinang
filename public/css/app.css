@@ -961,3 +961,9 @@ body.is-remote .wrap{max-width:560px;padding:.8rem .8rem 3rem}
 .remote-lain{display:block;color:var(--muted);font-size:.82rem;margin-top:.2rem}
 /* Kartu contoh: istilah tetap dalam satu kalimat */
 .slide .sl-text>ul>li .istilah{display:inline;white-space:normal}
+
+/* Mode demo online */
+.demo-pita{display:block;background:#fef9c3;border:1px solid #facc15;color:#713f12}
+.demo-coba{border:2px solid var(--brand,#0f766e)}
+.demo-tombol{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.demo-tombol .btn{flex:1 1 12rem}

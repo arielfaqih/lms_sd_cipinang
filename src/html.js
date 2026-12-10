@@ -129,6 +129,7 @@ ${user ? html`<nav class="tabbar" aria-label="Menu cepat">
   <button type="button" aria-controls="nav" aria-expanded="false" data-nav-toggle><span class="burger"></span><span>Menu</span></button>
 </nav>` : ''}
 <main class="wrap">
+${require('./demo').AKTIF ? html`<div class="flash demo-pita" role="note"><b>Versi demo online.</b> Silakan dicoba bebas. Data kembali seperti semula setiap server dimulai ulang. Versi sekolah berjalan offline di laptop.</div>` : ''}
 ${pesan ? html`<div class="flash ok" role="status">${icon('check')}<span>${pesan}</span></div>` : ''}
 ${galat ? html`<div class="flash err" role="alert"><b class="flash-ic">!</b><span>${galat}</span></div>` : ''}
 ${fmt(body)}
